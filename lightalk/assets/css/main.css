@@ -1,0 +1,338 @@
+/* main.css - 主样式表 */
+
+/* 基础样式和重置 */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: #333;
+    background-color: #f5f5f5;
+  }
+  
+  a {
+    text-decoration: none;
+    color: #2575fc;
+  }
+  
+  ul {
+    list-style: none;
+  }
+  
+  img {
+    max-width: 100%;
+  }
+  
+  /* 通用容器 */
+  .container {
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 15px;
+  }
+  
+  /* 表单样式 */
+  .form-group {
+    margin-bottom: 20px;
+  }
+  
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  
+  input[type="text"],
+  input[type="password"],
+  input[type="email"],
+  textarea,
+  select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 16px;
+  }
+  
+  .checkbox-group {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+  
+  .checkbox-group input {
+    margin-right: 10px;
+  }
+  
+  /* 按钮 */
+  .btn {
+    display: inline-block;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .btn-primary {
+    background-color: #2575fc;
+    color: white;
+  }
+  
+  .btn-secondary {
+    background-color: #e0e0e0;
+    color: #333;
+  }
+  
+  .btn-danger {
+    background-color: #ff4757;
+    color: white;
+  }
+  
+  .btn-block {
+    display: block;
+    width: 100%;
+  }
+  
+  /* 卡片 */
+  .card {
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  
+  /* 头像 */
+  .avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  
+  .avatar-lg {
+    width: 80px;
+    height: 80px;
+  }
+  
+  .avatar-sm {
+    width: 40px;
+    height: 40px;
+  }
+  
+  /* 导航栏 */
+  .navbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: white;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+  }
+  
+  .nav-list {
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 0;
+  }
+  
+  .nav-item {
+    text-align: center;
+  }
+  
+  .nav-icon {
+    font-size: 22px;
+    margin-bottom: 5px;
+  }
+  
+  .nav-text {
+    font-size: 12px;
+  }
+  
+  /* 顶部栏 */
+  .header {
+    position: sticky;
+    top: 0;
+    background-color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+  }
+  
+  .header-title {
+    font-size: 18px;
+    font-weight: 600;
+  }
+  
+  /* 动态帖子 */
+  .post {
+    margin-bottom: 20px;
+  }
+  
+  .post-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  
+  .post-user-info {
+    margin-left: 12px;
+  }
+  
+  .post-username {
+    font-weight: 600;
+  }
+  
+  .post-time {
+    font-size: 12px;
+    color: #777;
+  }
+  
+  .post-content {
+    margin-bottom: 15px;
+  }
+  
+  .post-image {
+    width: 100%;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  
+  .post-actions {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #eee;
+    padding-top: 12px;
+  }
+  
+  .action-btn {
+    display: flex;
+    align-items: center;
+    border: none;
+    background: none;
+    color: #555;
+    cursor: pointer;
+  }
+  
+  .action-btn span {
+    margin-left: 5px;
+  }
+  
+  /* 聊天 */
+  .chat-container {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 130px);
+  }
+  
+  .chat-messages {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 15px;
+  }
+  
+  .message {
+    max-width: 75%;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    position: relative;
+  }
+  
+  .message-sent {
+    background-color: #dcf8c6;
+    align-self: flex-end;
+    margin-left: auto;
+  }
+  
+  .message-received {
+    background-color: #f2f2f2;
+    align-self: flex-start;
+  }
+  
+  .chat-input {
+    padding: 15px;
+    background-color: white;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+  }
+  
+  .chat-input input {
+    flex-grow: 1;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    margin-right: 10px;
+  }
+  
+  /* 用户资料 */
+  .profile-header {
+    text-align: center;
+    padding: 30px 0;
+  }
+  
+  .profile-stats {
+    display: flex;
+    justify-content: space-around;
+    margin: 20px 0;
+  }
+  
+  .stat-item {
+    text-align: center;
+  }
+  
+  .stat-value {
+    font-size: 18px;
+    font-weight: 600;
+  }
+  
+  .stat-label {
+    font-size: 14px;
+    color: #777;
+  }
+  
+  /* 实用工具类 */
+  .text-center {
+    text-align: center;
+  }
+  
+  .mt-10 {
+    margin-top: 10px;
+  }
+  
+  .mb-10 {
+    margin-bottom: 10px;
+  }
+  
+  .mt-20 {
+    margin-top: 20px;
+  }
+  
+  .mb-20 {
+    margin-bottom: 20px;
+  }
+  
+  .d-flex {
+    display: flex;
+  }
+  
+  .justify-between {
+    justify-content: space-between;
+  }
+  
+  .align-center {
+    align-items: center;
+  }
+  

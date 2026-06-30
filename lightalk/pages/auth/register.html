@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>注册 - 轻语</title>
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+    <style>
+      :root {
+        --lightalk-primary: #88c9ff;
+        --lightalk-secondary: #b388ff;
+        --lightalk-mist: rgba(255,255,255,0.7);
+        --lightalk-text-light: #f8f9fa;
+      }
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(160deg, var(--lightalk-primary), var(--lightalk-secondary));
+        color: var(--lightalk-text-light);
+        overflow: hidden;
+      }
+      .bubbles {
+        position: fixed;
+        width: 100vw;
+        height: 100vh;
+        z-index: 1;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+      }
+      .bubble {
+        position: absolute;
+        bottom: -100px;
+        background: var(--lightalk-mist);
+        border-radius: 50%;
+        opacity: 0.5;
+        animation: float 15s infinite ease-in;
+      }
+      .bubble:nth-child(1) { width: 40px; height: 40px; left: 10%; animation-duration: 16s; }
+      .bubble:nth-child(2) { width: 20px; height: 20px; left: 20%; animation-duration: 10s; animation-delay: 1s; }
+      .bubble:nth-child(3) { width: 50px; height: 50px; left: 35%; animation-duration: 17s; animation-delay: 2s; }
+      .bubble:nth-child(4) { width: 80px; height: 80px; left: 50%; animation-duration: 22s; animation-delay: 0s; }
+      .bubble:nth-child(5) { width: 35px; height: 35px; left: 55%; animation-duration: 14s; animation-delay: 1s; }
+      .bubble:nth-child(6) { width: 45px; height: 45px; left: 65%; animation-duration: 16s; animation-delay: 3s; }
+      .bubble:nth-child(7) { width: 25px; height: 25px; left: 75%; animation-duration: 18s; animation-delay: 2s; }
+      .bubble:nth-child(8) { width: 80px; height: 80px; left: 80%; animation-duration: 20s; animation-delay: 1s; }
+      .bubble:nth-child(9) { width: 30px; height: 30px; left: 5%; animation-duration: 13s; animation-delay: 2s; }
+      .bubble:nth-child(10) { width: 60px; height: 60px; left: 18%; animation-duration: 19s; animation-delay: 3s; }
+      .bubble:nth-child(11) { width: 22px; height: 22px; left: 28%; animation-duration: 12s; animation-delay: 1.5s; }
+      .bubble:nth-child(12) { width: 55px; height: 55px; left: 38%; animation-duration: 21s; animation-delay: 2.5s; }
+      .bubble:nth-child(13) { width: 38px; height: 38px; left: 44%; animation-duration: 15s; animation-delay: 0.5s; }
+      .bubble:nth-child(14) { width: 26px; height: 26px; left: 60%; animation-duration: 17s; animation-delay: 4s; }
+      .bubble:nth-child(15) { width: 70px; height: 70px; left: 68%; animation-duration: 23s; animation-delay: 2.2s; }
+      .bubble:nth-child(16) { width: 18px; height: 18px; left: 85%; animation-duration: 11s; animation-delay: 1.2s; }
+      .bubble:nth-child(17) { width: 42px; height: 42px; left: 92%; animation-duration: 18s; animation-delay: 3.5s; }
+      .bubble:nth-child(18) { width: 33px; height: 33px; left: 15%; animation-duration: 14s; animation-delay: 2.8s; }
+      .bubble:nth-child(19) { width: 48px; height: 48px; left: 23%; animation-duration: 20s; animation-delay: 1.7s; }
+      .bubble:nth-child(20) { width: 24px; height: 24px; left: 73%; animation-duration: 13s; animation-delay: 3.1s; }
+      .bubble:nth-child(21) { width: 36px; height: 36px; left: 58%; animation-duration: 16s; animation-delay: 2.3s; }
+      .bubble:nth-child(22) { width: 62px; height: 62px; left: 82%; animation-duration: 22s; animation-delay: 1.9s; }
+      .bubble:nth-child(23) { width: 27px; height: 27px; left: 33%; animation-duration: 15s; animation-delay: 0.8s; }
+      .bubble:nth-child(24) { width: 52px; height: 52px; left: 95%; animation-duration: 18s; animation-delay: 2.6s; }
+      @keyframes float {
+        0% { bottom: -100px; transform: translateX(0);}
+        50% { transform: translateX(100px);}
+        100% { bottom: 1080px; transform: translateX(-200px);}
+      }
+      .register-center-box {
+        position: relative;
+        z-index: 2;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .register-container {
+        width: 100%;
+        max-width: 370px;
+        margin: 0 auto;
+        padding: 32px 28px 24px 28px;
+        background: rgba(255,255,255,0.97);
+        border-radius: 18px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+        backdrop-filter: blur(2px);
+      }
+      .logo-container {
+        text-align: center;
+        margin-bottom: 18px;
+      }
+      .logo {
+        width: 72px;
+        height: 72px;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        object-fit: contain;
+      }
+      .register-title {
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 1.6rem;
+        color: #333;
+        font-weight: 600;
+        letter-spacing: 1px;
+      }
+      .form-group {
+        margin-bottom: 18px;
+      }
+      label {
+        display: block;
+        margin-bottom: 6px;
+        color: #666;
+        font-size: 15px;
+      }
+      input[type="text"], input[type="password"] {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 15px;
+        background: #f8f9fa;
+        color: #222;
+        outline: none;
+        transition: border 0.2s;
+      }
+      input[type="text"]:focus, input[type="password"]:focus {
+        border: 1.5px solid #3aa5fd;
+        background: #fff;
+      }
+      .checkbox-group {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+        font-size: 14px;
+        color: #666;
+      }
+      .checkbox-group input[type="checkbox"] {
+        margin-right: 8px;
+      }
+      .btn {
+        width: 100%;
+        padding: 13px 0;
+        border-radius: 30px;
+        border: none;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+        background: linear-gradient(90deg, #88c9ff 60%, #b388ff 100%);
+        color: #fff;
+        box-shadow: 0 2px 10px rgba(136,201,255,0.10);
+        margin-top: 8px;
+        margin-bottom: 10px;
+        transition: all 0.2s;
+      }
+      .btn:hover {
+        background: linear-gradient(90deg, #b388ff 60%, #88c9ff 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 18px rgba(136,201,255,0.13);
+      }
+      .form-footer {
+        margin-top: 10px;
+        font-size: 14px;
+        text-align: center;
+      }
+      .form-footer a {
+        color: #45e429;
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .form-footer a:hover {
+        color: #6a11cb;
+        text-decoration: underline;
+      }
+      .terms-text {
+        font-size: 12px;
+        color: #f67979;
+        margin-top: 10px;
+        text-align: center;
+      }
+      @media (max-width: 480px) {
+        .register-container {
+          padding: 18px 6vw 18px 6vw;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bubbles">
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+    </div>
+    <div class="register-center-box">
+      <div class="register-container">
+        <div class="logo-container">
+          <img
+            src="../../assets/img/轻语.png"
+            alt="Logo"
+            class="logo"
+          />
+        </div>
+        <h1 class="register-title">创建账号</h1>
+        <form id="registerForm">
+          <div class="form-group">
+            <label for="username">用户名</label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              placeholder="请输入用户名"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="password">密码</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="请输入密码"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="confirmPassword">确认密码</label>
+            <input
+              type="password"
+              id="confirmPassword"
+              name="confirmPassword"
+              placeholder="请再次输入密码"
+              required
+            />
+          </div>
+          <div class="checkbox-group">
+            <input type="checkbox" id="agreeTerms" name="agreeTerms" required />
+            <label for="agreeTerms">我同意服务条款和隐私政策</label>
+          </div>
+          <button type="submit" class="btn">注册</button>
+          <div class="form-footer">
+            <p style="color: #3aa5fd;">已有账号？ <a href="login.html">立即登录</a></p>
+          </div>
+          <div class="terms-text">
+            注册即表示您同意我们的服务条款和隐私政策，包括 Cookie 使用条款。
+          </div>
+        </form>
+      </div>
+    </div>
+    <script src="../../assets/js/storage.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script>
+      // 动态调整气泡大小
+      function resizeBubbles() {
+        const bubbles = document.querySelectorAll('.bubble');
+        const vh = window.innerHeight / 100;
+        bubbles.forEach((bubble, index) => {
+          const size = (index % 2 === 0 ? 0.6 : 0.2) * vh * 10;
+          bubble.style.width = bubble.style.height = size + 'px';
+        });
+      }
+      window.addEventListener('resize', resizeBubbles);
+      resizeBubbles();
+    </script>
+  </body>
+</html>

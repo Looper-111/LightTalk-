@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>权限设置 - 轻语</title>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <style>
+    .permissions-container {
+      padding-bottom: 20px;
+    }
+    
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 25px 0 15px;
+      color: #333;
+    }
+    
+    .permission-card {
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      margin-bottom: 15px;
+      overflow: hidden;
+    }
+    
+    .permission-item {
+      display: flex;
+      align-items: center;
+      padding: 15px;
+      border-bottom: 1px solid #f0f2f5;
+    }
+    
+    .permission-item:last-child {
+      border-bottom: none;
+    }
+    
+    .permission-icon {
+      width: 40px;
+      height: 40px;
+      background-color: #f0f4ff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+      font-size: 20px;
+    }
+    
+    .permission-info {
+      flex: 1;
+    }
+    
+    .permission-name {
+      font-weight: 500;
+      margin-bottom: 5px;
+    }
+    
+    .permission-description {
+      font-size: 13px;
+      color: #666;
+    }
+    
+    .permission-switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 28px;
+    }
+    
+    .permission-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 34px;
+    }
+    
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+    
+    input:checked + .slider {
+      background-color: #2575fc;
+    }
+    
+    input:checked + .slider:before {
+      transform: translateX(22px);
+    }
+    
+    .info-banner {
+      background-color: #f0f4ff;
+      border-left: 4px solid #2575fc;
+      padding: 12px 15px;
+      margin-bottom: 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #555;
+      line-height: 1.5;
+    }
+    
+    .info-banner a {
+      color: #2575fc;
+      text-decoration: none;
+    }
+    
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    
+    .action-button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      text-align: center;
+    }
+    
+    .primary-button {
+      background-color: #2575fc;
+      color: white;
+    }
+    
+    .secondary-button {
+      background-color: #f0f2f5;
+      color: #333;
+    }
+    
+    .permission-details {
+      background-color: #f9fafc;
+      padding: 12px 15px;
+      margin: 0 15px 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #666;
+      display: none;
+    }
+    
+    .permission-details.visible {
+      display: block;
+    }
+    
+    .detail-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    
+    .detail-item:last-child {
+      margin-bottom: 0;
+    }
+    
+    .detail-bullet {
+      width: 6px;
+      height: 6px;
+      background-color: #2575fc;
+      border-radius: 50%;
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+    
+    .detail-text {
+      line-height: 1.4;
+    }
+    
+    .status-indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+    
+    .status-active {
+      background-color: #4cd964;
+    }
+    
+    .status-inactive {
+      background-color: #ff3b30;
+    }
+    
+    .expander {
+      font-size: 13px;
+      color: #2575fc;
+      margin-top: 5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+    
+    .expander-icon {
+      margin-left: 5px;
+      transition: transform 0.3s;
+    }
+    
+    .expander-icon.expanded {
+      transform: rotate(180deg);
+    }
+    
+    .divider {
+      height: 1px;
+      background-color: #eee;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <button class="btn" onclick="history.back()">返回</button>
+    <h1 class="header-title">权限设置</h1>
+    <button class="btn" onclick="saveAllSettings()">保存</button>
+  </header>
+  
+  <div class="container permissions-container">
+    <div class="info-banner">
+      我们重视您的隐私，您可以随时调整应用使用权限。查看我们的 <a href="../settings/privacy-policy.html">隐私政策</a> 了解更多。
+    </div>
+    
+    <div class="section-title">基础权限</div>
+    
+    <div class="permission-card">
+      <div class="permission-item">
+        <div class="permission-icon">📷</div>
+        <div class="permission-info">
+          <div class="permission-name">相机</div>
+          <div class="permission-description">
+            允许应用使用相机拍摄照片和视频
+            <div class="expander" onclick="toggleDetails('camera-details')">
+              详细信息 <span class="expander-icon" id="camera-expander">▼</span>
+            </div>
+          </div>
+        </div>
+        <label class="permission-switch">
+          <input type="checkbox" id="camera-permission" onchange="updatePermission('camera')">
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <div class="permission-details" id="camera-details">
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">用于更新个人头像照片</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">用于发布照片动态和评论</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">用于视频聊天功能</div>
+        </div>
+        <div class="detail-item">
+          <span class="status-indicator status-active"></span>
+          <div class="detail-text">当前状态：已授权</div>
+        </div>
+      </div>
+      
+      <div class="permission-item">
+        <div class="permission-icon">🖼️</div>
+        <div class="permission-info">
+          <div class="permission-name">相册</div>
+          <div class="permission-description">
+            允许应用访问您的照片库
+            <div class="expander" onclick="toggleDetails('photos-details')">
+              详细信息 <span class="expander-icon" id="photos-expander">▼</span>
+            </div>
+          </div>
+        </div>
+        <label class="permission-switch">
+          <input type="checkbox" id="photos-permission" onchange="updatePermission('photos')">
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <div class="permission-details" id="photos-details">
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">用于上传照片到个人资料</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">用于在聊天中分享图片</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">用于发布图片动态</div>
+        </div>
+      </div>
+      
+      <div class="permission-item">
+        <div class="permission-icon">🎤</div>
+        <div class="permission-info">
+          <div class="permission-name">麦克风</div>
+          <div class="permission-description">
+            允许应用录制音频
+            <div class="expander" onclick="toggleDetails('mic-details')">
+              详细信息 <span class="expander-icon" id="mic-expander">▼</span>
+            </div>
+          </div>
+        </div>
+        <label class="permission-switch">
+          <input type="checkbox" id="microphone-permission" onchange="updatePermission('microphone')">
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <div class="permission-details" id="mic-details">
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">用于语音消息功能</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">用于视频/语音通话</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">用于语音输入和录制</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="section-title">位置和联系人</div>
+    
+    <div class="permission-card">
+      <div class="permission-item">
+        <div class="permission-icon">📍</div>
+        <div class="permission-info">
+          <div class="permission-name">位置信息</div>
+          <div class="permission-description">
+            允许应用获取您的位置
+            <div class="expander" onclick="toggleDetails('location-details')">
+              详细信息 <span class="expander-icon" id="location-expander">▼</span>
+            </div>
+          </div>
+        </div>
+        <label class="permission-switch">
+          <input type="checkbox" id="location-permission" onchange="updatePermission('location')">
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <div class="permission-details" id="location-details">
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">用于显示附近的朋友和活动</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">用于在动态中添加位置标签</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">用于提供本地化服务和内容</div>
+        </div>
+      </div>
+      
+      <div class="permission-item">
+        <div class="permission-icon">👥</div>
+        <div class="permission-info">
+          <div class="permission-name">通讯录</div>
+          <div class="permission-description">
+            允许应用访问您的联系人
+            <div class="expander" onclick="toggleDetails('contacts-details')">
+              详细信息 <span class="expander-icon" id="contacts-expander">▼</span>
+            </div>
+          </div>
+        </div>
+        <label class="permission-switch">
+          <input type="checkbox" id="contacts-permission" onchange="updatePermission('contacts')">
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <div class="permission-details" id="contacts-details">
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">用于查找也在使用本应用的联系人</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">用于推荐可能认识的人</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">用于邀请好友加入平台</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="section-title">通知和存储</div>
+    
+    <div class="permission-card">
+      <div class="permission-item">
+        <div class="permission-icon">🔔</div>
+        <div class="permission-info">
+          <div class="permission-name">通知</div>
+          <div class="permission-description">
+            允许应用发送推送通知
+            <div class="expander" onclick="toggleDetails('notification-details')">
+              详细信息 <span class="expander-icon" id="notification-expander">▼</span>
+            </div>
+          </div>
+        </div>
+        <label class="permission-switch">
+          <input type="checkbox" id="notifications-permission" onchange="updatePermission('notifications')">
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <div class="permission-details" id="notification-details">
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">接收新消息和互动提醒</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">获取关注者动态和更新</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">接收系统和安全通知</div>
+        </div>
+      </div>
+      
+      <div class="permission-item">
+        <div class="permission-icon">💾</div>
+        <div class="permission-info">
+          <div class="permission-name">存储空间</div>
+          <div class="permission-description">
+            允许应用读写设备存储
+            <div class="expander" onclick="toggleDetails('storage-details')">
+              详细信息 <span class="expander-icon" id="storage-expander">▼</span>
+            </div>
+          </div>
+        </div>
+        <label class="permission-switch">
+          <input type="checkbox" id="storage-permission" onchange="updatePermission('storage')">
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <div class="permission-details" id="storage-details">
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">缓存媒体内容以节省数据使用</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">保存离线内容供无网络时使用</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-bullet"></div>
+          <div class="detail-text">下载和保存分享的媒体文件</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="divider"></div>
+    
+    <div class="button-group">
+      <button class="action-button secondary-button" onclick="resetPermissions()">重置所有权限</button>
+      <button class="action-button primary-button" onclick="requestAllPermissions()">一键授权</button>
+    </div>
+  </div>
+  
+  <script src="../../assets/js/storage.js"></script>
+  <script>
+    let currentUserId;
+    let userPermissions = {};
+    const allPermissions = [
+      'camera', 'photos', 'microphone', 'location', 'contacts', 'notifications', 'storage'
+    ];
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      // 获取当前用户ID
+      currentUserId = AppStorage.session.get();
+      if (!currentUserId) {
+        window.location.href = '../auth/login.html';
+        return;
+      }
+      
+      // 加载用户权限设置
+      loadPermissions();
+    });
+    
+    function loadPermissions() {
+      // 获取当前用户信息
+      const currentUser = AppStorage.users.getById(currentUserId);
+      if (!currentUser) return;
+      
+      // 获取用户权限设置或使用默认值
+      userPermissions = currentUser.permissions || {
+        camera: false,
+        photos: false,
+        microphone: false,
+        location: false,
+        contacts: false,
+        notifications: true,  // 默认允许通知
+        storage: true         // 默认允许存储
+      };
+      
+      // 更新界面显示
+      updatePermissionUI();
+    }
+    
+    function updatePermissionUI() {
+      // 为每个权限设置开关状态
+      allPermissions.forEach(permission => {
+        const checkbox = document.getElementById(`${permission}-permission`);
+        if (checkbox) {
+          checkbox.checked = userPermissions[permission] === true;
+        }
+        
+        // 更新详情状态指示器
+        updateStatusIndicator(permission);
+      });
+    }
+    
+    function updateStatusIndicator(permission) {
+      const detailsId = `${permission}-details`;
+      const detailsElement = document.getElementById(detailsId);
+      
+      if (detailsElement) {
+        const statusIndicator = detailsElement.querySelector('.status-indicator');
+        const statusText = statusIndicator ? statusIndicator.nextElementSibling : null;
+        
+        // 如果存在状态指示器，则更新它
+        if (statusIndicator && statusText) {
+          if (userPermissions[permission]) {
+            statusIndicator.className = 'status-indicator status-active';
+            statusText.textContent = '当前状态：已授权';
+          } else {
+            statusIndicator.className = 'status-indicator status-inactive';
+            statusText.textContent = '当前状态：未授权';
+          }
+        } else {
+          // 如果不存在状态指示器，则创建一个
+          const statusElement = document.createElement('div');
+          statusElement.className = 'detail-item';
+          statusElement.innerHTML = `
+            <span class="status-indicator ${userPermissions[permission] ? 'status-active' : 'status-inactive'}"></span>
+            <div class="detail-text">当前状态：${userPermissions[permission] ? '已授权' : '未授权'}</div>
+          `;
+          detailsElement.appendChild(statusElement);
+        }
+      }
+    }
+    
+    function toggleDetails(detailsId) {
+      const detailsElement = document.getElementById(detailsId);
+      const expanderId = detailsId.split('-')[0] + '-expander';
+      const expanderIcon = document.getElementById(expanderId);
+      
+      if (detailsElement.classList.contains('visible')) {
+        detailsElement.classList.remove('visible');
+        detailsElement.style.display = 'none';
+        expanderIcon.classList.remove('expanded');
+      } else {
+        detailsElement.classList.add('visible');
+        detailsElement.style.display = 'block';
+        expanderIcon.classList.add('expanded');
+      }
+    }
+    
+    function updatePermission(permission) {
+      const checkbox = document.getElementById(`${permission}-permission`);
+      userPermissions[permission] = checkbox.checked;
+      
+      // 更新状态指示器
+      updateStatusIndicator(permission);
+      
+      // 在实际应用中，这里可能需要请求系统权限
+      if (checkbox.checked) {
+        simulateRequestPermission(permission);
+      }
+    }
+    
+    function simulateRequestPermission(permission) {
+      // 模拟权限请求过程
+      console.log(`请求 ${permission} 权限...`);
+      
+      // 这只是一个模拟，实际应用中应使用系统API请求权限
+      const permissionNames = {
+        camera: '相机',
+        photos: '相册',
+        microphone: '麦克风',
+        location: '位置信息',
+        contacts: '通讯录',
+        notifications: '通知',
+        storage: '存储空间'
+      };
+      
+      // 模拟系统权限弹窗
+      setTimeout(() => {
+        const granted = confirm(`应用请求访问您的${permissionNames[permission]}，是否允许？`);
+        
+        if (!granted) {
+          // 用户拒绝了权限请求，更新UI
+          userPermissions[permission] = false;
+          const checkbox = document.getElementById(`${permission}-permission`);
+          checkbox.checked = false;
+          updateStatusIndicator(permission);
+        }
+      }, 100);
+    }
+    
+    function resetPermissions() {
+      if (confirm('确定要重置所有权限设置吗？这将恢复默认设置。')) {
+        // 重置为默认值
+        userPermissions = {
+          camera: false,
+          photos: false,
+          microphone: false,
+          location: false,
+          contacts: false,
+          notifications: true,  // 默认允许通知
+          storage: true         // 默认允许存储
+        };
+        
+        // 更新界面
+        updatePermissionUI();
+        
+        // 保存设置
+        savePermissions();
+        
+        alert('已重置所有权限设置');
+      }
+    }
+    
+    function requestAllPermissions() {
+      if (confirm('应用将请求所有必要的权限，以提供完整功能体验。是否继续？')) {
+        // 设置所有权限为允许
+        allPermissions.forEach(permission => {
+          userPermissions[permission] = true;
+        });
+        
+        // 更新界面
+        updatePermissionUI();
+        
+        // 保存设置
+        savePermissions();
+        
+        alert('已授予所有权限');
+      }
+    }
+    
+    function saveAllSettings() {
+      savePermissions();
+      alert('权限设置已保存');
+    }
+    
+    function savePermissions() {
+      // 获取当前用户信息
+      const currentUser = AppStorage.users.getById(currentUserId);
+      if (!currentUser) return;
+      
+      // 更新用户权限设置
+      currentUser.permissions = {...userPermissions};
+      
+      // 保存用户信息
+      AppStorage.users.update(currentUserId, { permissions: currentUser.permissions });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>评论 - 轻语</title>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <style>
+    .comments-container {
+      padding-bottom: 80px;
+    }
+    
+    .post-preview {
+      background-color: white;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .post-author {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    
+    .author-avatar {
+      margin-right: 10px;
+    }
+    
+    .author-info {
+      flex: 1;
+    }
+    
+    .author-name {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    
+    .post-time {
+      font-size: 12px;
+      color: #777;
+    }
+    
+    .post-content {
+      margin-bottom: 15px;
+      line-height: 1.5;
+    }
+    
+    .post-image {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+    
+    .divider {
+      height: 1px;
+      background-color: #eee;
+      margin: 15px 0;
+    }
+    
+    .comments-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    
+    .comments-count {
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .sort-dropdown {
+      font-size: 14px;
+      color: #2575fc;
+      position: relative;
+      cursor: pointer;
+    }
+    
+    .sort-options {
+      position: absolute;
+      right: 0;
+      top: 25px;
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      width: 120px;
+      z-index: 10;
+      display: none;
+    }
+    
+    .sort-option {
+      padding: 10px 15px;
+      font-size: 14px;
+      color: #333;
+    }
+    
+    .sort-option.active {
+      background-color: #f5f7fa;
+      color: #2575fc;
+    }
+    
+    .sort-option:hover {
+      background-color: #f0f2f5;
+    }
+    
+    .comment-item {
+      background-color: white;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .comment-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    
+    .comment-avatar {
+      margin-right: 10px;
+    }
+    
+    .comment-user {
+      flex: 1;
+    }
+    
+    .comment-username {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    
+    .comment-time {
+      font-size: 12px;
+      color: #777;
+    }
+    
+    .comment-like {
+      display: flex;
+      align-items: center;
+      font-size: 14px;
+      color: #666;
+      cursor: pointer;
+    }
+    
+    .comment-like.active {
+      color: #ff4757;
+    }
+    
+    .comment-like-count {
+      margin-left: 3px;
+    }
+    
+    .comment-text {
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+    
+    .comment-actions {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: #666;
+    }
+    
+    .comment-action {
+      cursor: pointer;
+    }
+    
+    .replies-container {
+      margin: 10px 0 0 35px;
+      padding-left: 15px;
+      border-left: 2px solid #eee;
+    }
+    
+    .reply-item {
+      margin-bottom: 12px;
+      position: relative;
+    }
+    
+    .reply-item:last-child {
+      margin-bottom: 0;
+    }
+    
+    .reply-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+    
+    .reply-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+    
+    .reply-username {
+      font-weight: 600;
+      font-size: 14px;
+      margin-right: 5px;
+    }
+    
+    .reply-to {
+      font-size: 13px;
+      color: #777;
+      margin-right: 5px;
+    }
+    
+    .reply-content {
+      font-size: 14px;
+      line-height: 1.4;
+      margin-bottom: 5px;
+    }
+    
+    .reply-actions {
+      display: flex;
+      font-size: 12px;
+      color: #888;
+    }
+    
+    .reply-action {
+      margin-right: 15px;
+      cursor: pointer;
+    }
+    
+    .show-more {
+      color: #2575fc;
+      font-size: 14px;
+      text-align: center;
+      padding: 10px;
+      cursor: pointer;
+    }
+    
+    .comment-form {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: white;
+      padding: 10px 15px;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+      display: flex;
+      align-items: center;
+    }
+    
+    .comment-input {
+      flex: 1;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      padding: 10px 15px;
+      font-size: 14px;
+      margin-right: 10px;
+    }
+    
+    .comment-submit {
+      background-color: #2575fc;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 15px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    
+    .comment-submit:disabled {
+      background-color: #c8d6e5;
+      cursor: not-allowed;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 30px;
+      color: #888;
+    }
+    
+    .emoji-button {
+      margin-right: 10px;
+      font-size: 20px;
+      color: #666;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <button class="btn" onclick="history.back()">返回</button>
+    <h1 class="header-title">评论</h1>
+    <button class="btn" id="menuBtn">⋮</button>
+  </header>
+  
+  <div class="container comments-container">
+    <div class="post-preview" id="postPreview">
+      <!-- 动态预览将通过JavaScript动态添加 -->
+    </div>
+    
+    <div class="comments-header">
+      <div class="comments-count" id="commentsCount">评论 (0)</div>
+      <div class="sort-dropdown" id="sortDropdown">
+        最新
+        <div class="sort-options" id="sortOptions">
+          <div class="sort-option active" onclick="sortComments('newest')">最新</div>
+          <div class="sort-option" onclick="sortComments('hottest')">最热</div>
+          <div class="sort-option" onclick="sortComments('earliest')">最早</div>
+        </div>
+      </div>
+    </div>
+    
+    <div id="commentsList">
+      <!-- 评论列表将通过JavaScript动态添加 -->
+      <div class="loading-message">加载中...</div>
+    </div>
+    
+    <div class="show-more" id="showMore" style="display: none;" onclick="loadMoreComments()">
+      加载更多评论
+    </div>
+    
+    <form class="comment-form" id="commentForm">
+      <div class="emoji-button" onclick="showEmojis()">😊</div>
+      <input type="text" id="commentInput" class="comment-input" placeholder="添加评论...">
+      <button type="submit" class="comment-submit" id="submitButton" disabled>发送</button>
+    </form>
+  </div>
+
+  <script src="../../assets/js/storage.js"></script>
+  <script>
+    let currentUserId;
+    let postId;
+    let currentPost;
+    let allComments = [];
+    let displayedComments = [];
+    let currentPage = 1;
+    let pageSize = 10;
+    let currentSort = 'newest';
+    let replyToCommentId = null;
+    let replyToUsername = null;
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      // 获取当前用户ID
+      currentUserId = AppStorage.session.get();
+      if (!currentUserId) {
+        window.location.href = '../auth/login.html';
+        return;
+      }
+      
+      // 获取动态ID
+      const urlParams = new URLSearchParams(window.location.search);
+      postId = urlParams.get('id');
+      
+      if (!postId) {
+        alert('找不到动态');
+        history.back();
+        return;
+      }
+      
+      // 加载动态信息
+      loadPostPreview();
+      
+      // 加载评论
+      loadComments();
+      
+      // 设置排序下拉菜单
+      document.getElementById('sortDropdown').addEventListener('click', function(e) {
+        e.stopPropagation();
+        const sortOptions = document.getElementById('sortOptions');
+        sortOptions.style.display = sortOptions.style.display === 'block' ? 'none' : 'block';
+      });
+      
+      // 点击页面其他地方关闭排序下拉菜单
+      document.addEventListener('click', function() {
+        document.getElementById('sortOptions').style.display = 'none';
+      });
+      
+      // 设置评论输入框事件
+      const commentInput = document.getElementById('commentInput');
+      const submitButton = document.getElementById('submitButton');
+      
+      commentInput.addEventListener('input', function() {
+        submitButton.disabled = !commentInput.value.trim();
+        
+        // 如果是回复，但用户删除了输入内容，则取消回复状态
+        if (!commentInput.value.trim() && replyToCommentId) {
+          cancelReply();
+        }
+      });
+      
+      // 设置评论提交事件
+      document.getElementById('commentForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        submitComment();
+      });
+      
+      // 设置菜单按钮事件
+      document.getElementById('menuBtn').addEventListener('click', showCommentOptions);
+    });
+    
+    function loadPostPreview() {
+      const postPreviewContainer = document.getElementById('postPreview');
+      
+      // 获取动态信息
+      currentPost = AppStorage.posts.getById(postId);
+      
+      if (!currentPost) {
+        alert('动态不存在');
+        history.back();
+        return;
+      }
+      
+      // 获取作者信息
+      const author = AppStorage.users.getById(currentPost.userId);
+      
+      if (!author) {
+        alert('作者信息不存在');
+        history.back();
+        return;
+      }
+      
+      // 渲染动态预览
+      const hasImage = currentPost.images && currentPost.images.length > 0;
+      const postDate = new Date(currentPost.createdAt).toLocaleDateString();
+      
+      let postHTML = `
+        <div class="post-author">
+          <div class="author-avatar">
+            <img src="${author.avatar}" alt="${author.displayName}" class="avatar" onclick="viewProfile('${author.id}')">
+          </div>
+          <div class="author-info">
+            <div class="author-name" onclick="viewProfile('${author.id}')">${author.displayName}</div>
+            <div class="post-time">${postDate}</div>
+          </div>
+        </div>
+        <div class="post-content">${currentPost.content}</div>
+      `;
+      
+      if (hasImage) {
+        postHTML += `<img src="${currentPost.images[0]}" alt="Post image" class="post-image">`;
+      }
+      
+      postPreviewContainer.innerHTML = postHTML;
+    }
+    
+    function loadComments() {
+      // 获取评论
+      allComments = AppStorage.comments.getByPostId(postId);
+      
+      updateCommentCount();
+      sortAndDisplayComments();
+    }
+    
+    function updateCommentCount() {
+      document.getElementById('commentsCount').textContent = `评论 (${allComments.length})`;
+    }
+    
+    function sortAndDisplayComments() {
+      // 根据当前排序方式排序评论
+      if (currentSort === 'newest') {
+        allComments.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      } else if (currentSort === 'earliest') {
+        allComments.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+      } else if (currentSort === 'hottest') {
+        allComments.sort((a, b) => (b.likes ? b.likes.length : 0) - (a.likes ? a.likes.length : 0));
+      }
+      
+      // 分页显示评论
+      currentPage = 1;
+      displayComments();
+    }
+    
+    function displayComments() {
+      const commentsListContainer = document.getElementById('commentsList');
+      
+      if (currentPage === 1) {
+        commentsListContainer.innerHTML = '';
+      }
+      
+      if (allComments.length === 0) {
+        commentsListContainer.innerHTML = `<div class="empty-state">暂无评论，快来发表第一条评论吧</div>`;
+        document.getElementById('showMore').style.display = 'none';
+        return;
+      }
+      
+      // 计算当前页的评论
+      const startIndex = (currentPage - 1) * pageSize;
+      const endIndex = Math.min(startIndex + pageSize, allComments.length);
+      displayedComments = allComments.slice(0, endIndex);
+      
+      let commentsHTML = '';
+      
+      displayedComments.forEach(comment => {
+        const user = AppStorage.users.getById(comment.userId);
+        if (!user) return;
+        
+        const commentDate = formatRelativeTime(comment.createdAt);
+        const isLiked = comment.likes && comment.likes.includes(currentUserId);
+        const likesCount = comment.likes ? comment.likes.length : 0;
+        
+        // 获取回复
+        const replies = comment.replies || [];
+        let repliesHTML = '';
+        
+        if (replies.length > 0) {
+          repliesHTML = `<div class="replies-container">`;
+          
+          replies.forEach(reply => {
+            const replyUser = AppStorage.users.getById(reply.userId);
+            const replyToUser = reply.replyTo ? AppStorage.users.getById(reply.replyTo) : null;
+            
+            if (!replyUser) return;
+            
+            const replyDate = formatRelativeTime(reply.createdAt);
+            
+            repliesHTML += `
+              <div class="reply-item">
+                <div class="reply-header">
+                  <img src="${replyUser.avatar}" alt="${replyUser.displayName}" class="reply-avatar" onclick="viewProfile('${replyUser.id}')">
+                  <span class="reply-username" onclick="viewProfile('${replyUser.id}')">${replyUser.displayName}</span>
+                  ${replyToUser ? `<span class="reply-to">回复</span><span class="reply-username" onclick="viewProfile('${replyToUser.id}')">${replyToUser.displayName}</span>` : ''}
+                </div>
+                <div class="reply-content">${reply.content}</div>
+                <div class="reply-actions">
+                  <div class="reply-action">${replyDate}</div>
+                  <div class="reply-action" onclick="replyToComment('${comment.id}', '${replyUser.username}')">回复</div>
+                </div>
+              </div>
+            `;
+          });
+          
+          repliesHTML += `</div>`;
+        }
+        
+        commentsHTML += `
+          <div class="comment-item" id="comment-${comment.id}">
+            <div class="comment-header">
+              <div class="comment-avatar">
+                <img src="${user.avatar}" alt="${user.displayName}" class="avatar" onclick="viewProfile('${user.id}')">
+              </div>
+              <div class="comment-user">
+                <div class="comment-username" onclick="viewProfile('${user.id}')">${user.displayName}</div>
+                <div class="comment-time">${commentDate}</div>
+              </div>
+              <div class="comment-like ${isLiked ? 'active' : ''}" onclick="likeComment('${comment.id}')">
+                ${isLiked ? '❤️' : '🤍'} <span class="comment-like-count">${likesCount}</span>
+              </div>
+            </div>
+            <div class="comment-text">${comment.content}</div>
+            <div class="comment-actions">
+              <div class="comment-action" onclick="replyToComment('${comment.id}', '${user.username}')">回复</div>
+              ${comment.userId === currentUserId ? 
+                `<div class="comment-action" onclick="deleteComment('${comment.id}')">删除</div>` : 
+                `<div class="comment-action" onclick="reportComment('${comment.id}')">举报</div>`
+              }
+            </div>
+            ${repliesHTML}
+          </div>
+        `;
+      });
+      
+      if (currentPage === 1) {
+        commentsListContainer.innerHTML = commentsHTML;
+      } else {
+        commentsListContainer.innerHTML += commentsHTML;
+      }
+      
+      // 显示或隐藏"加载更多"按钮
+      document.getElementById('showMore').style.display = 
+        displayedComments.length < allComments.length ? 'block' : 'none';
+    }
+    
+    function loadMoreComments() {
+      currentPage++;
+      displayComments();
+    }
+    
+    function sortComments(sortType) {
+      // 更新排序选项样式
+      document.querySelectorAll('.sort-option').forEach(option => {
+        option.classList.remove('active');
+      });
+      
+      document.querySelector(`.sort-option[onclick*="${sortType}"]`).classList.add('active');
+      
+      // 更新排序下拉菜单文本
+      let sortText;
+      if (sortType === 'newest') sortText = '最新';
+      else if (sortType === 'hottest') sortText = '最热';
+      else if (sortType === 'earliest') sortText = '最早';
+      
+      document.getElementById('sortDropdown').childNodes[0].nodeValue = sortText;
+      
+      // 关闭下拉菜单
+      document.getElementById('sortOptions').style.display = 'none';
+      
+      // 更新排序方式并重新排序显示
+      currentSort = sortType;
+      sortAndDisplayComments();
+    }
+    
+    function likeComment(commentId) {
+      const comment = allComments.find(c => c.id === commentId);
+      if (!comment) return;
+      
+      // 初始化likes数组（如果不存在）
+      if (!comment.likes) comment.likes = [];
+      
+      const isLiked = comment.likes.includes(currentUserId);
+      
+      if (isLiked) {
+        // 取消点赞
+        comment.likes = comment.likes.filter(id => id !== currentUserId);
+      } else {
+        // 添加点赞
+        comment.likes.push(currentUserId);
+      }
+      
+      // 更新评论数据
+      AppStorage.comments.update(commentId, { likes: comment.likes });
+      
+      // 更新UI
+      const likeElement = document.querySelector(`#comment-${commentId} .comment-like`);
+      const likeCountElement = document.querySelector(`#comment-${commentId} .comment-like-count`);
+      
+      if (isLiked) {
+        likeElement.classList.remove('active');
+        likeElement.innerHTML = `🤍 <span class="comment-like-count">${comment.likes.length}</span>`;
+      } else {
+        likeElement.classList.add('active');
+        likeElement.innerHTML = `❤️ <span class="comment-like-count">${comment.likes.length}</span>`;
+      }
+    }
+    
+    function replyToComment(commentId, username) {
+      replyToCommentId = commentId;
+      replyToUsername = username;
+      
+      const commentInput = document.getElementById('commentInput');
+      commentInput.placeholder = `回复 @${username}`;
+      commentInput.focus();
+    }
+    
+    function cancelReply() {
+      replyToCommentId = null;
+      replyToUsername = null;
+      
+      const commentInput = document.getElementById('commentInput');
+      commentInput.placeholder = '添加评论...';
+    }
+    
+    function submitComment() {
+      const commentInput = document.getElementById('commentInput');
+      const content = commentInput.value.trim();
+      
+      if (!content) return;
+      
+      if (replyToCommentId) {
+        // 添加回复
+        const comment = allComments.find(c => c.id === replyToCommentId);
+        if (!comment) return;
+        
+        // 初始化replies数组（如果不存在）
+        if (!comment.replies) comment.replies = [];
+        
+        // 找到被回复的用户ID
+        const replyToUser = AppStorage.users.getByUsername(replyToUsername);
+        const replyToUserId = replyToUser ? replyToUser.id : null;
+        
+        // 创建回复
+        const reply = {
+          id: generateId(),
+          postId: postId,
+          commentId: replyToCommentId,
+          userId: currentUserId,
+          content: content,
+          createdAt: new Date().toISOString(),
+          replyTo: replyToUserId
+        };
+        
+        // 添加到评论的回复列表
+        comment.replies.push(reply);
+        
+        // 更新评论数据
+        AppStorage.comments.update(replyToCommentId, { replies: comment.replies });
+        
+        // 重置回复状态
+        cancelReply();
+      } else {
+        // 添加新评论
+        const comment = {
+          id: generateId(),
+          postId: postId,
+          userId: currentUserId,
+          content: content,
+          createdAt: new Date().toISOString(),
+          likes: [],
+          replies: []
+        };
+        
+        // 添加评论
+        AppStorage.comments.create(comment);
+        
+        // 更新本地评论列表
+        allComments.unshift(comment);
+        updateCommentCount();
+      }
+      
+      // 清空输入框
+      commentInput.value = '';
+      document.getElementById('submitButton').disabled = true;
+      
+      // 重新加载评论
+      sortAndDisplayComments();
+    }
+    
+    function deleteComment(commentId) {
+      if (confirm('确定要删除这条评论吗？')) {
+        // 从本地评论列表中移除
+        allComments = allComments.filter(comment => comment.id !== commentId);
+        
+        // 删除评论
+        AppStorage.comments.delete(commentId);
+        
+        // 更新评论数和显示
+        updateCommentCount();
+        sortAndDisplayComments();
+      }
+    }
+    
+    function reportComment(commentId) {
+      const reasons = ['垃圾内容', '侮辱/攻击', '色情/暴力', '侵犯隐私', '其他'];
+      const reason = prompt('请选择举报理由：\n1. 垃圾内容\n2. 侮辱/攻击\n3. 色情/暴力\n4. 侵犯隐私\n5. 其他');
+      
+      if (reason && reason >= 1 && reason <= 5) {
+        alert(`举报成功，我们将尽快处理`);
+      }
+    }
+    
+    function showCommentOptions() {
+      const options = ['刷新评论', '只看作者', '复制链接'];
+      const option = prompt('选择操作：\n1. 刷新评论\n2. 只看作者\n3. 复制链接');
+      
+      if (option === '1') {
+        loadComments();
+      } else if (option === '2') {
+        filterAuthorComments();
+      } else if (option === '3') {
+        copyLink();
+      }
+    }
+    
+    function filterAuthorComments() {
+      if (!currentPost) return;
+      
+      const authorId = currentPost.userId;
+      
+      // 过滤出作者评论
+      const authorComments = allComments.filter(comment => comment.userId === authorId);
+      
+      if (authorComments.length === 0) {
+        alert('作者暂未发表评论');
+        return;
+      }
+      
+      // 暂时替换所有评论
+      const originalComments = [...allComments];
+      allComments = authorComments;
+      
+      // 更新显示
+      document.getElementById('commentsCount').textContent = `作者评论 (${authorComments.length})`;
+      sortAndDisplayComments();
+      
+      // 添加恢复按钮
+      const commentsListContainer = document.getElementById('commentsList');
+      const restoreButton = document.createElement('div');
+      restoreButton.className = 'show-more';
+      restoreButton.textContent = '显示所有评论';
+      restoreButton.onclick = function() {
+        allComments = originalComments;
+        updateCommentCount();
+        sortAndDisplayComments();
+        this.remove();
+      };
+      
+      commentsListContainer.parentNode.insertBefore(restoreButton, commentsListContainer.nextSibling);
+    }
+    
+    function copyLink() {
+      const link = window.location.href;
+      
+      // 尝试使用现代API复制
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(link)
+          .then(() => alert('链接已复制到剪贴板'))
+          .catch(() => alert('复制失败，请手动复制'));
+      } else {
+        alert(`请手动复制链接：${link}`);
+      }
+    }
+    
+    function showEmojis() {
+      const emojis = ['😊', '😂', '❤️', '👍', '🎉', '🔥', '😍', '🤔'];
+      const emojiPicker = document.createElement('div');
+      emojiPicker.style.position = 'absolute';
+      emojiPicker.style.bottom = '60px';
+      emojiPicker.style.left = '15px';
+      emojiPicker.style.backgroundColor = 'white';
+      emojiPicker.style.padding = '10px';
+      emojiPicker.style.borderRadius = '10px';
+      emojiPicker.style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)';
+      emojiPicker.style.display = 'flex';
+      emojiPicker.style.gap = '10px';
+      emojiPicker.style.zIndex = '100';
+      
+      emojis.forEach(emoji => {
+        const emojiButton = document.createElement('div');
+        emojiButton.style.fontSize = '24px';
+        emojiButton.style.cursor = 'pointer';
+        emojiButton.textContent = emoji;
+        emojiButton.onclick = function() {
+          const commentInput = document.getElementById('commentInput');
+          commentInput.value += emoji;
+          commentInput.focus();
+          document.getElementById('submitButton').disabled = false;
+          emojiPicker.remove();
+        };
+        emojiPicker.appendChild(emojiButton);
+      });
+      
+      document.body.appendChild(emojiPicker);
+      
+      // 点击其他地方关闭表情选择器
+      setTimeout(() => {
+        const closeEmojiPicker = function() {
+          emojiPicker.remove();
+          document.removeEventListener('click', closeEmojiPicker);
+        };
+        document.addEventListener('click', closeEmojiPicker);
+      }, 100);
+    }
+    
+    function viewProfile(userId) {
+      window.location.href = `../profile/user-view.html?id=${userId}`;
+    }
+    
+    function formatRelativeTime(timestamp) {
+      const now = new Date();
+      const date = new Date(timestamp);
+      const diffSeconds = Math.floor((now - date) / 1000);
+      
+      if (diffSeconds < 60) {
+        return '刚刚';
+      } else if (diffSeconds < 3600) {
+        return Math.floor(diffSeconds / 60) + '分钟前';
+      } else if (diffSeconds < 86400) {
+        return Math.floor(diffSeconds / 3600) + '小时前';
+      } else if (diffSeconds < 604800) {
+        return Math.floor(diffSeconds / 86400) + '天前';
+      } else {
+        return date.toLocaleDateString();
+      }
+    }
+    
+    function generateId() {
+      return 'comment_' + Math.random().toString(36).substr(2, 9);
+    }
+  </script>
+</body>
+</html>

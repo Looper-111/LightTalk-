@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>我的动态 - 轻语</title>
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+    <style>
+      .post-list-container {
+        padding-bottom: 70px;
+      }
+
+      .post-header {
+        background-color: white;
+        padding: 15px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        position: relative;
+      }
+
+      .post-filter {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        background-color: white;
+        padding: 10px 15px;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      }
+
+      .filter-button {
+        padding: 8px 12px;
+        border-radius: 15px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .filter-button.active {
+        background-color: #2575fc;
+        color: white;
+      }
+
+      .post-card {
+        background-color: white;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+      }
+
+      .post-user {
+        display: flex;
+        align-items: center;
+        padding: 12px 15px;
+        border-bottom: 1px solid #f0f0f0;
+      }
+
+      .post-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        margin-right: 10px;
+        object-fit: cover;
+      }
+
+      .post-user-info {
+        flex: 1;
+      }
+
+      .post-username {
+        font-weight: 500;
+        margin-bottom: 2px;
+      }
+
+      .post-time {
+        font-size: 12px;
+        color: #999;
+      }
+
+      .post-more {
+        color: #999;
+        font-size: 18px;
+        cursor: pointer;
+      }
+
+      .post-content {
+        padding: 15px;
+        line-height: 1.5;
+      }
+
+      .post-image {
+        width: 100%;
+        max-height: 300px;
+        object-fit: cover;
+        margin-top: 10px;
+        border-radius: 5px;
+      }
+
+      .post-actions {
+        display: flex;
+        justify-content: space-around;
+        padding: 10px 15px;
+        border-top: 1px solid #f0f0f0;
+      }
+
+      .post-action {
+        display: flex;
+        align-items: center;
+        color: #666;
+        font-size: 14px;
+        cursor: pointer;
+      }
+
+      .post-action .icon {
+        margin-right: 5px;
+        font-size: 18px;
+      }
+
+      .post-action.liked .icon {
+        color: #ff4757;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #888;
+        background-color: white;
+        border-radius: 10px;
+        margin-top: 20px;
+      }
+
+      .empty-icon {
+        font-size: 48px;
+        margin-bottom: 10px;
+        opacity: 0.5;
+      }
+
+      .empty-text {
+        font-size: 16px;
+        margin-bottom: 15px;
+      }
+
+      .empty-subtext {
+        font-size: 14px;
+        color: #aaa;
+      }
+
+      .create-post-btn {
+        position: fixed;
+        bottom: 80px;
+        right: 20px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background-color: #2575fc;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        box-shadow: 0 3px 10px rgba(37, 117, 252, 0.3);
+        cursor: pointer;
+        z-index: 100;
+      }
+
+      .loading-spinner {
+        display: flex;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .spinner {
+        width: 30px;
+        height: 30px;
+        border: 3px solid rgba(0, 0, 0, 0.1);
+        border-radius: 50%;
+        border-top-color: #2575fc;
+        animation: spin 1s ease-in-out infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <button class="btn" onclick="history.back()">返回</button>
+      <h1 class="header-title">我的动态</h1>
+      <button class="btn" onclick="showPostManagement()">管理</button>
+    </header>
+
+    <div class="container post-list-container">
+      <div class="post-filter">
+        <div class="filter-button active" onclick="filterPosts('all')">
+          全部
+        </div>
+        <div class="filter-button" onclick="filterPosts('original')">原创</div>
+        <div class="filter-button" onclick="filterPosts('shared')">转发</div>
+        <div class="filter-button" onclick="filterPosts('media')">含媒体</div>
+        <div class="filter-button" onclick="filterPosts('popular')">热门</div>
+      </div>
+
+      <div id="postsList">
+        <div class="loading-spinner">
+          <div class="spinner"></div>
+        </div>
+      </div>
+
+      <div id="emptyState" class="empty-state" style="display: none">
+        <div class="empty-icon">📝</div>
+        <div class="empty-text">还没有发布动态</div>
+        <div class="empty-subtext">分享你的第一条动态吧！</div>
+        <button class="btn btn-primary" onclick="createNewPost()">
+          发布动态
+        </button>
+      </div>
+
+      <div class="create-post-btn" onclick="createNewPost()">+</div>
+    </div>
+
+    <nav class="navbar">
+      <ul class="nav-list">
+        <li class="nav-item active">
+          <div class="nav-icon">
+            <img
+              src="../../assets/img/动态底栏.png"
+              alt="动态"
+              style="width: 30px; height: 30px"
+            />
+          </div>
+          <div class="nav-text">动态</div>
+        </li>
+        <li
+          class="nav-item"
+          onclick="window.location.href='../chat/chat-list.html'"
+        >
+          <div class="nav-icon">
+            <img
+              src="../../assets/img/聊天底栏.png"
+              alt="聊天"
+              style="width: 30px; height: 30px"
+            />
+          </div>
+          <div class="nav-text">聊天</div>
+        </li>
+        <li
+          class="nav-item"
+          onclick="window.location.href='../discover/trending.html'"
+        >
+          <div class="nav-icon">
+            <img
+              src="../../assets/img/搜索底栏.png"
+              alt="搜素"
+              style="width: 30px; height: 30px"
+            />
+          </div>
+          <div class="nav-text">发现</div>
+        </li>
+        <li
+          class="nav-item"
+          onclick="window.location.href='../profile/profile.html'"
+        >
+          <div class="nav-icon">
+            <img
+              src="../../assets/img/个人底栏.png"
+              alt="个人"
+              style="width: 30px; height: 30px"
+            />
+          </div>
+          <div class="nav-text">我的</div>
+        </li>
+      </ul>
+    </nav>
+
+    <script src="../../assets/js/storage.js"></script>
+    <script>
+      let currentUserId;
+      let currentFilter = "all";
+
+      document.addEventListener("DOMContentLoaded", function () {
+        // 获取当前用户ID
+        currentUserId = AppStorage.session.get();
+        if (!currentUserId) {
+          window.location.href = "../auth/login.html";
+          return;
+        }
+
+        // 加载动态列表
+        loadPosts();
+      });
+
+      function loadPosts() {
+        // 获取当前用户的动态
+        const posts = AppStorage.posts.getByUserId(currentUserId);
+
+        if (posts.length === 0) {
+          showEmptyState();
+          return;
+        }
+
+        renderPostsList(posts);
+      }
+
+      function renderPostsList(posts) {
+        const container = document.getElementById("postsList");
+        const currentUser = AppStorage.users.getById(currentUserId);
+
+        let html = "";
+
+        // 按时间倒序排序
+        posts.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+        posts.forEach((post) => {
+          const postDate = new Date(post.createdAt).toLocaleString();
+          const likesCount = post.likes ? post.likes.length : 0;
+          const commentsCount = post.comments ? post.comments.length : 0;
+          const isLiked = post.likes && post.likes.includes(currentUserId);
+          const likeClass = isLiked ? "post-action liked" : "post-action";
+
+          let imageHtml = "";
+          if (post.images && post.images.length > 0) {
+            imageHtml = `<img src="${post.images[0]}" class="post-image" alt="动态图片">`;
+          }
+
+          html += `
+          <div class="post-card" data-post-id="${post.id}">
+            <div class="post-user">
+              <img src="${
+                currentUser.avatar || "../../assets/img/默认头像.png"
+              }" class="post-avatar" alt="${currentUser.displayName}">
+              <div class="post-user-info">
+                <div class="post-username">${currentUser.displayName}</div>
+                <div class="post-time">${postDate}</div>
+              </div>
+              <div class="post-more" onclick="showPostOptions('${
+                post.id
+              }', event)">⋮</div>
+            </div>
+            
+            <div class="post-content" onclick="viewPostDetail('${post.id}')">
+              <p>${post.content}</p>
+              ${imageHtml}
+            </div>
+            
+            <div class="post-actions">
+              <div class="${likeClass}" onclick="toggleLike('${
+            post.id
+          }', event)">
+                <span class="icon">❤️</span>
+                <span>${likesCount}</span>
+              </div>
+              <div class="post-action" onclick="viewPostDetail('${post.id}')">
+                <span class="icon">💬</span>
+                <span>${commentsCount}</span>
+              </div>
+              <div class="post-action" onclick="sharePost('${post.id}', event)">
+                <span class="icon">🔗</span>
+                <span>分享</span>
+              </div>
+            </div>
+          </div>
+        `;
+        });
+
+        container.innerHTML = html;
+      }
+
+      function filterPosts(filterType) {
+        // 更新按钮状态
+        document.querySelectorAll(".filter-button").forEach((btn) => {
+          btn.classList.remove("active");
+        });
+        event.target.classList.add("active");
+
+        currentFilter = filterType;
+
+        // 获取所有帖子
+        let posts = AppStorage.posts.getByUserId(currentUserId);
+
+        // 应用筛选
+        switch (filterType) {
+          case "original":
+            posts = posts.filter((post) => !post.sharedFrom);
+            break;
+          case "shared":
+            posts = posts.filter((post) => post.sharedFrom);
+            break;
+          case "media":
+            posts = posts.filter(
+              (post) => post.images && post.images.length > 0
+            );
+            break;
+          case "popular":
+            posts = posts.filter(
+              (post) => post.likes && post.likes.length >= 10
+            );
+            break;
+        }
+
+        if (posts.length === 0) {
+          document.getElementById("postsList").innerHTML = `
+            <div class="empty-state">
+              <div class="empty-text">没有找到符合条件的动态</div>
+              <div class="empty-subtext">尝试更改筛选条件</div>
+            </div>
+          `;
+        } else {
+          renderPostsList(posts);
+        }
+      }
+
+      function toggleLike(postId, event) {
+        event.stopPropagation();
+
+        const post = AppStorage.posts.getById(postId);
+        if (!post.likes) post.likes = [];
+
+        const index = post.likes.indexOf(currentUserId);
+
+        if (index === -1) {
+          // 点赞
+          post.likes.push(currentUserId);
+        } else {
+          // 取消点赞
+          post.likes.splice(index, 1);
+        }
+
+        // 更新帖子
+        AppStorage.posts.update(postId, post);
+
+        // 更新UI
+        const likeElement = event.currentTarget;
+        const countElement = likeElement.querySelector("span:last-child");
+
+        if (index === -1) {
+          likeElement.classList.add("liked");
+          countElement.textContent = parseInt(countElement.textContent) + 1;
+        } else {
+          likeElement.classList.remove("liked");
+          countElement.textContent = parseInt(countElement.textContent) - 1;
+        }
+      }
+
+      function viewPostDetail(postId) {
+        window.location.href = `../feed/post-detail.html?id=${postId}`;
+      }
+
+      function sharePost(postId, event) {
+        event.stopPropagation();
+
+        const shareOptions = ["微信", "朋友圈", "微博", "复制链接"];
+        const option = prompt(
+          "选择分享方式：\n1. 微信\n2. 朋友圈\n3. 微博\n4. 复制链接"
+        );
+
+        if (option && option >= 1 && option <= 4) {
+          alert(`已分享到${shareOptions[option - 1]}！`);
+        }
+      }
+
+      function showPostOptions(postId, event) {
+        event.stopPropagation();
+
+        const options = ["编辑", "删除", "设为私密", "置顶"];
+        const option = prompt(
+          "请选择操作：\n1. 编辑\n2. 删除\n3. 设为私密\n4. 置顶"
+        );
+
+        if (option === "1") {
+          window.location.href = `../feed/edit-post.html?id=${postId}`;
+        } else if (option === "2") {
+          if (confirm("确定要删除这条动态吗？此操作不可撤销。")) {
+            AppStorage.posts.delete(postId);
+            loadPosts();
+          }
+        } else if (option === "3") {
+          alert("设为私密成功！只有你能看到这条动态。");
+        } else if (option === "4") {
+          alert("动态已置顶！");
+        }
+      }
+
+      function createNewPost() {
+        window.location.href = "../feed/create-post.html";
+      }
+
+      function showEmptyState() {
+        document.getElementById("postsList").style.display = "none";
+        document.getElementById("emptyState").style.display = "block";
+      }
+
+      function showPostManagement() {
+        const options = ["批量管理", "动态分类", "导出动态", "隐私设置"];
+        const option = prompt(
+          "动态管理：\n1. 批量管理\n2. 动态分类\n3. 导出动态\n4. 隐私设置"
+        );
+
+        if (option === "1") {
+          window.location.href = "../misc/post-manager.html";
+        } else if (option === "2") {
+          alert("功能开发中，敬请期待");
+        } else if (option === "3") {
+          alert("功能开发中，敬请期待");
+        } else if (option === "4") {
+          window.location.href = "../settings/privacy.html";
+        }
+      }
+    </script>
+  </body>
+</html>

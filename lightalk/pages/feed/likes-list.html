@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>点赞列表 - 轻语</title>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <style>
+    .likes-container {
+      padding-bottom: 20px;
+    }
+    
+    .tabs {
+      display: flex;
+      background-color: white;
+      margin: 15px 0;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 12px 0;
+      cursor: pointer;
+      font-weight: 500;
+      color: #666;
+      transition: all 0.3s;
+    }
+    
+    .tab.active {
+      color: #2575fc;
+      border-bottom: 2px solid #2575fc;
+      background-color: rgba(37, 117, 252, 0.05);
+    }
+    
+    .post-preview {
+      background-color: white;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .post-author {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    
+    .author-info {
+      flex: 1;
+      margin-left: 10px;
+    }
+    
+    .author-name {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    
+    .post-time {
+      font-size: 12px;
+      color: #777;
+    }
+    
+    .post-content {
+      margin-bottom: 15px;
+      line-height: 1.5;
+      max-height: 60px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      -webkit-box-orient: vertical;
+    }
+    
+    .post-image {
+      width: 60px;
+      height: 60px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+    
+    .divider {
+      height: 1px;
+      background-color: #eee;
+      margin: 15px 0;
+    }
+    
+    .user-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 15px;
+      background-color: white;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    
+    .user-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    }
+    
+    .user-avatar {
+      margin-right: 15px;
+    }
+    
+    .user-info {
+      flex: 1;
+    }
+    
+    .user-name {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    
+    .user-bio {
+      font-size: 14px;
+      color: #777;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 250px;
+    }
+    
+    .time-ago {
+      font-size: 12px;
+      color: #999;
+      white-space: nowrap;
+    }
+    
+    .follow-btn {
+      padding: 6px 12px;
+      background-color: #2575fc;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    
+    .follow-btn.following {
+      background-color: #e0e0e0;
+      color: #555;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 30px 20px;
+      color: #888;
+    }
+    
+    .loading-spinner {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(0, 0, 0, 0.1);
+      border-radius: 50%;
+      border-top-color: #2575fc;
+      animation: spin 1s ease-in-out infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <button class="btn" onclick="history.back()">返回</button>
+    <h1 class="header-title">点赞列表</h1>
+  </header>
+  
+  <div class="container likes-container">
+    <div id="postPreview" class="post-preview">
+      <!-- 动态预览将通过JavaScript动态添加 -->
+    </div>
+    
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(this, 'all')">全部</div>
+      <div class="tab" onclick="switchTab(this, 'following')">我的关注</div>
+      <div class="tab" onclick="switchTab(this, 'followers')">我的粉丝</div>
+    </div>
+    
+    <div id="likesList">
+      <div class="loading-spinner">
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/js/storage.js"></script>
+  <script>
+    let currentUserId;
+    let postId;
+    let post;
+    let allLikes = [];
+    let currentFilter = 'all';
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      // 获取当前用户ID
+      currentUserId = AppStorage.session.get();
+      if (!currentUserId) {
+        window.location.href = '../auth/login.html';
+        return;
+      }
+      
+      // 获取动态ID
+      const urlParams = new URLSearchParams(window.location.search);
+      postId = urlParams.get('id');
+      
+      if (!postId) {
+        alert('找不到动态');
+        history.back();
+        return;
+      }
+      
+      // 加载动态信息
+      loadPostPreview();
+      
+      // 加载点赞用户
+      loadLikes();
+    });
+    
+    function loadPostPreview() {
+      const postPreviewContainer = document.getElementById('postPreview');
+      
+      // 获取动态信息
+      post = AppStorage.posts.getById(postId);
+      
+      if (!post) {
+        alert('动态不存在');
+        history.back();
+        return;
+      }
+      
+      // 获取作者信息
+      const author = AppStorage.users.getById(post.userId);
+      
+      if (!author) {
+        alert('作者信息不存在');
+        history.back();
+        return;
+      }
+      
+      // 渲染动态预览
+      const hasImage = post.images && post.images.length > 0;
+      const postDate = new Date(post.createdAt).toLocaleDateString();
+      
+      let postHTML = `
+        <div class="post-author">
+          <img src="${author.avatar}" alt="${author.displayName}" class="avatar" onclick="viewProfile('${author.id}')">
+          <div class="author-info">
+            <div class="author-name" onclick="viewProfile('${author.id}')">${author.displayName}</div>
+            <div class="post-time">${postDate}</div>
+          </div>
+        </div>
+        <div class="post-content">${post.content}</div>
+      `;
+      
+      if (hasImage) {
+        postHTML += `<img src="${post.images[0]}" alt="Post image" class="post-image" onclick="viewPostDetail('${post.id}')">`;
+      }
+      
+      postPreviewContainer.innerHTML = postHTML;
+      
+      // 设置点击整个预览区域的事件
+      postPreviewContainer.addEventListener('click', function() {
+        viewPostDetail(post.id);
+      });
+    }
+    
+    function loadLikes() {
+      const likesListContainer = document.getElementById('likesList');
+      
+      // 检查动态是否有点赞数据
+      if (!post.likes || post.likes.length === 0) {
+        likesListContainer.innerHTML = `<div class="empty-state">暂无点赞</div>`;
+        return;
+      }
+      
+      // 获取所有点赞用户信息
+      const likePromises = post.likes.map(userId => {
+        return AppStorage.users.getById(userId);
+      });
+      
+      // 过滤掉不存在的用户
+      allLikes = likePromises.filter(user => user !== null);
+      
+      // 应用当前筛选
+      filterLikes(currentFilter);
+    }
+    
+    function filterLikes(filter) {
+      currentFilter = filter;
+      const likesListContainer = document.getElementById('likesList');
+      
+      // 获取当前用户信息
+      const currentUser = AppStorage.users.getById(currentUserId);
+      if (!currentUser) return;
+      
+      // 筛选用户
+      let filteredLikes = [];
+      
+      switch (filter) {
+        case 'following':
+          // 显示我关注的用户
+          if (currentUser.following) {
+            filteredLikes = allLikes.filter(user => currentUser.following.includes(user.id));
+          }
+          break;
+          
+        case 'followers':
+          // 显示关注我的用户
+          if (currentUser.followers) {
+            filteredLikes = allLikes.filter(user => currentUser.followers.includes(user.id));
+          }
+          break;
+          
+        default:
+          // 显示所有点赞用户
+          filteredLikes = allLikes;
+      }
+      
+      // 更新UI
+      if (filteredLikes.length === 0) {
+        likesListContainer.innerHTML = `<div class="empty-state">没有符合条件的点赞用户</div>`;
+        return;
+      }
+      
+      let likesHTML = '';
+      
+      filteredLikes.forEach(user => {
+        const isFollowing = checkIfFollowing(user.id);
+        const followBtnClass = isFollowing ? 'follow-btn following' : 'follow-btn';
+        const followBtnText = isFollowing ? '已关注' : '关注';
+        
+        // 随机生成点赞时间（实际应用中应该从服务器获取）
+        const randomHours = Math.floor(Math.random() * 48);
+        const timeAgo = randomHours > 24 ? 
+          `${Math.floor(randomHours / 24)}天前` : 
+          (randomHours === 0 ? '刚刚' : `${randomHours}小时前`);
+        
+        likesHTML += `
+          <div class="user-item">
+            <div class="user-avatar" onclick="viewProfile('${user.id}')">
+              <img src="${user.avatar}" alt="${user.displayName}" class="avatar">
+            </div>
+            <div class="user-info" onclick="viewProfile('${user.id}')">
+              <div class="user-name">${user.displayName}</div>
+              <div class="user-bio">${user.bio || '这个人很懒，什么都没留下'}</div>
+            </div>
+            <div class="time-ago">${timeAgo}</div>
+            ${user.id !== currentUserId ? 
+              `<button class="${followBtnClass}" onclick="toggleFollow('${user.id}', this); event.stopPropagation();">${followBtnText}</button>` : 
+              ''
+            }
+          </div>
+        `;
+      });
+      
+      likesListContainer.innerHTML = likesHTML;
+    }
+    
+    function switchTab(tabElement, filter) {
+      // 更新标签状态
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      tabElement.classList.add('active');
+      
+      // 应用过滤
+      filterLikes(filter);
+    }
+    
+    function checkIfFollowing(userId) {
+      const currentUser = AppStorage.users.getById(currentUserId);
+      return currentUser && currentUser.following && currentUser.following.includes(userId);
+    }
+    
+    function toggleFollow(userId, button) {
+      const currentUser = AppStorage.users.getById(currentUserId);
+      const targetUser = AppStorage.users.getById(userId);
+      
+      if (!currentUser || !targetUser) {
+        alert('操作失败，请稍后重试');
+        return;
+      }
+      
+      // 初始化关注列表（如果不存在）
+      if (!currentUser.following) currentUser.following = [];
+      if (!targetUser.followers) targetUser.followers = [];
+      
+      const isFollowing = currentUser.following.includes(userId);
+      
+      if (isFollowing) {
+        // 取消关注
+        currentUser.following = currentUser.following.filter(id => id !== userId);
+        targetUser.followers = targetUser.followers.filter(id => id !== currentUserId);
+        
+        button.textContent = '关注';
+        button.classList.remove('following');
+      } else {
+        // 添加关注
+        currentUser.following.push(userId);
+        targetUser.followers.push(currentUserId);
+        
+        button.textContent = '已关注';
+        button.classList.add('following');
+      }
+      
+      // 更新用户数据
+      AppStorage.users.update(currentUserId, { following: currentUser.following });
+      AppStorage.users.update(userId, { followers: targetUser.followers });
+    }
+    
+    function viewProfile(userId) {
+      window.location.href = `../profile/user-view.html?id=${userId}`;
+    }
+    
+    function viewPostDetail(postId) {
+      window.location.href = `../feed/post-detail.html?id=${postId}`;
+    }
+    
+    function formatRelativeTime(timestamp) {
+      const now = new Date();
+      const date = new Date(timestamp);
+      const diffSeconds = Math.floor((now - date) / 1000);
+      
+      if (diffSeconds < 60) {
+        return '刚刚';
+      } else if (diffSeconds < 3600) {
+        return Math.floor(diffSeconds / 60) + '分钟前';
+      } else if (diffSeconds < 86400) {
+        return Math.floor(diffSeconds / 3600) + '小时前';
+      } else if (diffSeconds < 604800) {
+        return Math.floor(diffSeconds / 86400) + '天前';
+      } else {
+        return date.toLocaleDateString();
+      }
+    }
+  </script>
+</body>
+</html>

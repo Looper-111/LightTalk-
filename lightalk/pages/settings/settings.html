@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>设置 - 轻语</title>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <style>
+    .settings-container {
+      padding-bottom: 30px;
+    }
+    
+    .settings-section {
+      background-color: white;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    
+    .settings-header {
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+      font-weight: 600;
+      color: #555;
+    }
+    
+    .settings-item {
+      display: flex;
+      padding: 15px;
+      border-bottom: 1px solid #f5f5f5;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    
+    .settings-item:last-child {
+      border-bottom: none;
+    }
+    
+    .settings-item:hover {
+      background-color: #f9f9f9;
+    }
+    
+    .item-left {
+      display: flex;
+      align-items: center;
+    }
+    
+    .item-icon {
+      margin-right: 15px;
+      font-size: 20px;
+      width: 24px;
+      text-align: center;
+    }
+    
+    .item-right {
+      color: #999;
+      display: flex;
+      align-items: center;
+    }
+    
+    .arrow {
+      margin-left: 5px;
+    }
+    
+    .logout-btn {
+      width: 100%;
+      padding: 15px;
+      background-color: #ff4757;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 24px;
+    }
+    
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 24px;
+    }
+    
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+    
+    input:checked + .slider {
+      background-color: #2575fc;
+    }
+    
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+    
+    /* 新增模态框样式 */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0,0,0,0.4);
+    }
+
+    .modal-content {
+      background-color: #fefefe;
+      margin: 15% auto;
+      padding: 20px;
+      border: 1px solid #888;
+      width: 80%;
+      border-radius: 10px;
+    }
+
+    .close {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .close:hover,
+    .close:focus {
+      color: black;
+      text-decoration: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <button class="btn" onclick="history.back()">返回</button>
+    <h1 class="header-title">设置</h1>
+  </header>
+  
+  <div class="container settings-container">
+    <div class="settings-section">
+      <div class="settings-header">通知设置</div>
+      <div class="settings-item">
+        <div class="item-left">
+          <div class="item-icon">🔔</div>
+          <div>接收新消息通知</div>
+        </div>
+        <div class="item-right">
+          <label class="switch">
+            <input type="checkbox" id="notificationsSwitch" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+    
+    <div class="settings-section">
+      <div class="settings-header">显示设置</div>
+      <div class="settings-item" onclick="window.location.href='theme.html'">
+        <div class="item-left">
+          <div class="item-icon">🌓</div>
+          <div>主题模式</div>
+        </div>
+        <div class="item-right">
+          <span id="currentTheme">明亮</span>
+          <span class="arrow">›</span>
+        </div>
+      </div>
+      <div class="settings-item">
+        <div class="item-left">
+          <div class="item-icon">🔤</div>
+          <div>字体大小</div>
+        </div>
+        <div class="item-right">
+          <select id="fontSizeSelect">
+            <option value="small">小</option>
+            <option value="medium" selected>中</option>
+            <option value="large">大</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    
+    <div class="settings-section">
+      <div class="settings-header">隐私设置</div>
+      <div class="settings-item">
+        <div class="item-left">
+          <div class="item-icon">👁️</div>
+          <div>个人资料可见性</div>
+        </div>
+        <div class="item-right">
+          <select id="profileVisibilitySelect">
+            <option value="public">公开</option>
+            <option value="friends">仅关注者</option>
+            <option value="private">私密</option>
+          </select>
+        </div>
+      </div>
+      <div class="settings-item">
+        <div class="item-left">
+          <div class="item-icon">💬</div>
+          <div>允许私信</div>
+        </div>
+        <div class="item-right">
+          <select id="messagePermissionSelect">
+            <option value="everyone">所有人</option>
+            <option value="friends">仅关注者</option>
+            <option value="none">关闭</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    
+    <div class="settings-section">
+      <div class="settings-header">其他</div>
+      <div class="settings-item" onclick="window.location.href='about.html'">
+        <div class="item-left">
+          <div class="item-icon">ℹ️</div>
+          <div>关于我们</div>
+        </div>
+        <div class="item-right">
+          <span class="arrow">›</span>
+        </div>
+      </div>
+      <div class="settings-item" onclick="window.location.href='clear-cache.html'">
+        <div class="item-left">
+          <div class="item-icon">🗑️</div>
+          <div>清除缓存</div>
+        </div>
+        <div class="item-right">
+          <span class="arrow">›</span>
+        </div>
+      </div>
+      <!-- 新增账户安全设置入口 -->
+      <div class="settings-item" onclick="window.location.href='security.html'">
+        <div class="item-left">
+          <div class="item-icon">🔒</div>
+          <div>账户安全设置</div>
+        </div>
+        <div class="item-right">
+          <span class="arrow">›</span>
+        </div>
+      </div>
+      <!-- 新增权限设置入口 -->
+      <div class="settings-item" onclick="window.location.href='../misc/permissions.html'">
+        <div class="item-left">
+          <div class="item-icon">🔑</div>
+          <div>权限设置</div>
+        </div>
+        <div class="item-right">
+          <span class="arrow">›</span>
+        </div>
+      </div>
+      <!-- 新增举报入口，传递默认参数 -->
+      <div class="settings-item" onclick="window.location.href='../misc/report.html?type=general'">
+        <div class="item-left">
+          <div class="item-icon">🚩</div>
+          <div>举报</div>
+        </div>
+        <div class="item-right">
+          <span class="arrow">›</span>
+        </div>
+      </div>
+    </div>
+    
+    <button id="logoutBtn" class="logout-btn">退出登录</button>
+  </div>
+
+  <!-- 选择举报类型模态框 -->
+  <div id="reportTypeModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeReportTypeModal()">&times;</span>
+      <h2>选择举报类型</h2>
+      <select id="reportTypeSelect">
+        <option value="general">通用举报</option>
+        <option value="user">用户举报</option>
+        <option value="post">动态举报</option>
+      </select>
+      <button onclick="goToReportPage()">下一步</button>
+    </div>
+  </div>
+
+  <script src="../../assets/js/storage.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // 获取当前用户ID
+      const currentUserId = AppStorage.session.get();
+      if (!currentUserId) {
+        window.location.href = '../auth/login.html';
+        return;
+      }
+      
+      // 加载设置
+      loadSettings();
+      
+      // 设置事件监听
+      document.getElementById('notificationsSwitch').addEventListener('change', updateNotificationSettings);
+      document.getElementById('fontSizeSelect').addEventListener('change', updateFontSize);
+      document.getElementById('profileVisibilitySelect').addEventListener('change', updateProfileVisibility);
+      document.getElementById('messagePermissionSelect').addEventListener('change', updateMessagePermission);
+      document.getElementById('logoutBtn').addEventListener('click', logout);
+    });
+    
+    function loadSettings() {
+      const settings = AppStorage.settings.get();
+      
+      // 通知设置
+      document.getElementById('notificationsSwitch').checked = settings.notifications;
+      
+      // 主题设置
+      document.getElementById('currentTheme').textContent = settings.theme === 'dark' ? '暗黑' : '明亮';
+      
+      // 字体大小
+      document.getElementById('fontSizeSelect').value = settings.fontSize;
+      
+      // 隐私设置
+      document.getElementById('profileVisibilitySelect').value = settings.privacy.profileVisibility;
+      document.getElementById('messagePermissionSelect').value = settings.privacy.messagePermission;
+    }
+    
+    function updateNotificationSettings(e) {
+      const settings = AppStorage.settings.get();
+      settings.notifications = e.target.checked;
+      AppStorage.settings.update(settings);
+    }
+    
+    function updateFontSize(e) {
+      const settings = AppStorage.settings.get();
+      settings.fontSize = e.target.value;
+      AppStorage.settings.update(settings);
+      
+      // 应用字体大小变化
+      applyFontSize(e.target.value);
+    }
+    
+    function updateProfileVisibility(e) {
+      const settings = AppStorage.settings.get();
+      settings.privacy.profileVisibility = e.target.value;
+      AppStorage.settings.update(settings);
+    }
+    
+    function updateMessagePermission(e) {
+      const settings = AppStorage.settings.get();
+      settings.privacy.messagePermission = e.target.value;
+      AppStorage.settings.update(settings);
+    }
+    
+    function applyFontSize(size) {
+      let rootSize;
+      switch(size) {
+        case 'small':
+          rootSize = '14px';
+          break;
+        case 'large':
+          rootSize = '18px';
+          break;
+        default:
+          rootSize = '16px';
+      }
+      
+      document.documentElement.style.fontSize = rootSize;
+    }
+    
+    function logout() {
+      if (confirm('确定要退出登录吗？')) {
+        AppStorage.session.clear();
+        window.location.href = '../auth/login.html';
+      }
+    }
+    
+    function openReportTypeModal() {
+      document.getElementById('reportTypeModal').style.display = "block";
+    }
+
+    function closeReportTypeModal() {
+      document.getElementById('reportTypeModal').style.display = "none";
+    }
+
+    function goToReportPage() {
+      const reportType = document.getElementById('reportTypeSelect').value;
+      window.location.href = `../misc/report.html?type=${reportType}`;
+    }
+
+    // 点击模态框外部区域关闭模态框
+    window.onclick = function(event) {
+      const modal = document.getElementById('reportTypeModal');
+      if (event.target == modal) {
+        closeReportTypeModal();
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>搜索 - 轻语</title>
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+    <style>
+      :root {
+        --lightalk-primary: #88c9ff;
+        --lightalk-secondary: #b388ff;
+        --lightalk-mist: rgba(255,255,255,0.7);
+        --lightalk-text-light: #f8f9fa;
+      }
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(160deg, var(--lightalk-primary), var(--lightalk-secondary));
+        color: var(--lightalk-text-light);
+        overflow-x: hidden;
+      }
+      .bubbles {
+        position: fixed;
+        width: 100vw;
+        height: 100vh;
+        z-index: 1;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+      }
+      .bubble {
+        position: absolute;
+        bottom: -100px;
+        background: var(--lightalk-mist);
+        border-radius: 50%;
+        opacity: 0.5;
+        animation: float 15s infinite ease-in;
+      }
+      .bubble:nth-child(1) { width: 40px; height: 40px; left: 10%; animation-duration: 16s; }
+      .bubble:nth-child(2) { width: 20px; height: 20px; left: 20%; animation-duration: 10s; animation-delay: 1s; }
+      .bubble:nth-child(3) { width: 50px; height: 50px; left: 35%; animation-duration: 17s; animation-delay: 2s; }
+      .bubble:nth-child(4) { width: 80px; height: 80px; left: 50%; animation-duration: 22s; animation-delay: 0s; }
+      .bubble:nth-child(5) { width: 35px; height: 35px; left: 55%; animation-duration: 14s; animation-delay: 1s; }
+      .bubble:nth-child(6) { width: 45px; height: 45px; left: 65%; animation-duration: 16s; animation-delay: 3s; }
+      .bubble:nth-child(7) { width: 25px; height: 25px; left: 75%; animation-duration: 18s; animation-delay: 2s; }
+      .bubble:nth-child(8) { width: 80px; height: 80px; left: 80%; animation-duration: 20s; animation-delay: 1s; }
+      .bubble:nth-child(9) { width: 30px; height: 30px; left: 5%; animation-duration: 13s; animation-delay: 2s; }
+      .bubble:nth-child(10) { width: 60px; height: 60px; left: 18%; animation-duration: 19s; animation-delay: 3s; }
+      .bubble:nth-child(11) { width: 22px; height: 22px; left: 28%; animation-duration: 12s; animation-delay: 1.5s; }
+      .bubble:nth-child(12) { width: 55px; height: 55px; left: 38%; animation-duration: 21s; animation-delay: 2.5s; }
+      .bubble:nth-child(13) { width: 38px; height: 38px; left: 44%; animation-duration: 15s; animation-delay: 0.5s; }
+      .bubble:nth-child(14) { width: 26px; height: 26px; left: 60%; animation-duration: 17s; animation-delay: 4s; }
+      .bubble:nth-child(15) { width: 70px; height: 70px; left: 68%; animation-duration: 23s; animation-delay: 2.2s; }
+      .bubble:nth-child(16) { width: 18px; height: 18px; left: 85%; animation-duration: 11s; animation-delay: 1.2s; }
+      .bubble:nth-child(17) { width: 42px; height: 42px; left: 92%; animation-duration: 18s; animation-delay: 3.5s; }
+      .bubble:nth-child(18) { width: 33px; height: 33px; left: 15%; animation-duration: 14s; animation-delay: 2.8s; }
+      .bubble:nth-child(19) { width: 48px; height: 48px; left: 23%; animation-duration: 20s; animation-delay: 1.7s; }
+      .bubble:nth-child(20) { width: 24px; height: 24px; left: 73%; animation-duration: 13s; animation-delay: 3.1s; }
+      .bubble:nth-child(21) { width: 36px; height: 36px; left: 58%; animation-duration: 16s; animation-delay: 2.3s; }
+      .bubble:nth-child(22) { width: 62px; height: 62px; left: 82%; animation-duration: 22s; animation-delay: 1.9s; }
+      .bubble:nth-child(23) { width: 27px; height: 27px; left: 33%; animation-duration: 15s; animation-delay: 0.8s; }
+      .bubble:nth-child(24) { width: 52px; height: 52px; left: 95%; animation-duration: 18s; animation-delay: 2.6s; }
+      @keyframes float {
+        0% { bottom: -100px; transform: translateX(0);}
+        50% { transform: translateX(100px);}
+        100% { bottom: 1080px; transform: translateX(-200px);}
+      }
+      .main-content {
+        position: relative;
+        z-index: 2;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 30px;
+        padding-bottom: 90px;
+      }
+      .search-card {
+        width: 100%;
+        max-width: 480px;
+        margin: 0 auto;
+        background: rgba(255,255,255,0.97);
+        border-radius: 18px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+        backdrop-filter: blur(2px);
+        padding: 0 0 10px 0;
+        margin-bottom: 20px;
+      }
+      .header {
+        background: transparent;
+        box-shadow: none;
+        text-align: center;
+        padding: 24px 0 10px 0;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+      }
+      .header-title {
+        font-size: 1.5rem;
+        color: #333;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin: 0 auto;
+      }
+      .btn {
+        background: transparent;
+        border: none;
+        color: #88c9ff;
+        font-size: 1.1rem;
+        cursor: pointer;
+        border-radius: 50%;
+        padding: 6px 10px;
+        transition: background 0.2s;
+      }
+      .btn:hover {
+        background: rgba(136,201,255,0.08);
+        color: #b388ff;
+      }
+      .search-container {
+        padding: 0 0 0 0;
+      }
+      .search-bar {
+        position: sticky;
+        top: 60px;
+        z-index: 10;
+        background: rgba(255,255,255,0.97);
+        padding: 10px 15px;
+        border-radius: 18px 18px 0 0;
+        box-shadow: 0 2px 8px rgba(136,201,255,0.06);
+      }
+      .search-input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .search-input {
+        width: 100%;
+        padding: 12px 15px 12px 40px;
+        border: 1.5px solid #e0e0e0;
+        border-radius: 20px;
+        background-color: #f8f9fa;
+        font-size: 16px;
+        outline: none;
+        transition: border 0.2s;
+      }
+      .search-input:focus {
+        border: 1.5px solid #88c9ff;
+        background: #fff;
+      }
+      .search-icon {
+        position: absolute;
+        left: 15px;
+        color: #777;
+        font-size: 18px;
+      }
+      .clear-button {
+        position: absolute;
+        right: 15px;
+        color: #777;
+        font-size: 18px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        display: none;
+      }
+      .tabs {
+        display: flex;
+        background-color: #f8f9fa;
+        margin-top: 10px;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(136,201,255,0.05);
+      }
+      .tab {
+        flex: 1;
+        text-align: center;
+        padding: 12px 0;
+        cursor: pointer;
+        font-weight: 500;
+        color: #666;
+        transition: all 0.3s;
+        background: transparent;
+      }
+      .tab.active {
+        color: #88c9ff;
+        border-bottom: 2px solid #88c9ff;
+        background-color: rgba(136,201,255,0.08);
+      }
+      .tab-content {
+        margin-top: 15px;
+        display: none;
+      }
+      .tab-content.active {
+        display: block;
+      }
+      .trending-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 15px;
+      }
+      .tag {
+        padding: 8px 15px;
+        background-color: #f8f9fa;
+        border-radius: 20px;
+        font-size: 14px;
+        box-shadow: 0 1px 3px rgba(136,201,255,0.08);
+        cursor: pointer;
+        color: #333;
+        transition: background 0.2s;
+      }
+      .tag:hover {
+        background-color: #e0e7ff;
+      }
+      .recent-searches {
+        margin-top: 20px;
+      }
+      .recent-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .clear-all {
+        color: #88c9ff;
+        font-size: 14px;
+        cursor: pointer;
+        background: none;
+        border: none;
+      }
+      .recent-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 15px;
+        margin-bottom: 10px;
+        background-color: #f8f9fa;
+        border-radius: 10px;
+        cursor: pointer;
+        box-shadow: 0 1px 3px rgba(136,201,255,0.05);
+      }
+      .recent-text {
+        flex: 1;
+        color: #000000;
+      }
+      .remove-btn {
+        color: #999;
+        font-size: 16px;
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+      .user-item,
+      .post-item {
+        background-color: #f8f9fa;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        box-shadow: 0 1px 3px rgba(136,201,255,0.05);
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+      .user-item:hover,
+      .post-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 3px 8px rgba(136,201,255,0.13);
+        background: #fff;
+      }
+      .user-item {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+      }
+      .user-avatar {
+        margin-right: 15px;
+      }
+      .user-avatar .avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #e0e7ff;
+        border: 2px solid #e0e7ff;
+      }
+      .user-info {
+        flex: 1;
+      }
+      .user-name {
+        font-weight: 600;
+        margin-bottom: 4px;
+        color: #333;
+      }
+      .user-bio {
+        font-size: 14px;
+        color: #777;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 180px;
+      }
+      .follow-btn {
+        padding: 6px 12px;
+        background: linear-gradient(90deg, #88c9ff 60%, #b388ff 100%);
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .follow-btn.following {
+        background-color: #e0e0e0;
+        color: #555;
+      }
+      .post-content {
+        padding: 15px;
+      }
+      .post-text {
+        margin-bottom: 10px;
+      }
+      .post-image {
+        width: 100%;
+        border-radius: 5px;
+        max-height: 200px;
+        object-fit: cover;
+      }
+      .highlight {
+        background-color: rgba(255, 213, 79, 0.4);
+        padding: 0 2px;
+        border-radius: 2px;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 30px 20px;
+        color: #888;
+      }
+      .section-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin: 20px 0 10px;
+        color: #555;
+        padding-left: 18px;
+      }
+      .more-link {
+        color: #88c9ff;
+        font-size: 14px;
+        text-align: right;
+        cursor: pointer;
+        margin: 8px 0 0 0;
+        padding-right: 18px;
+      }
+      @media (max-width: 520px) {
+        .search-card {
+          border-radius: 0;
+          box-shadow: none;
+        }
+        .main-content {
+          padding-top: 10px;
+        }
+      }
+      .nav-text {
+        color: #000000;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bubbles">
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+    </div>
+    <div class="main-content">
+      <div class="search-card">
+        <header class="header">
+          <button class="btn" onclick="history.back()">←</button>
+          <h1 class="header-title">搜索</h1>
+        </header>
+        <div class="search-container">
+          <div class="search-bar">
+            <div class="search-input-wrapper">
+              <input
+                type="text"
+                id="searchInput"
+                class="search-input"
+                placeholder="搜索用户、话题或内容..."
+                oninput="handleSearchInput()"
+              />
+              <button id="clearButton" class="clear-button" onclick="clearSearch()">
+                ✕
+              </button>
+            </div>
+
+            <div class="tabs">
+              <div class="tab active" onclick="switchTab(this, 'all')">全部</div>
+              <div class="tab" onclick="switchTab(this, 'users')">用户</div>
+              <div class="tab" onclick="switchTab(this, 'posts')">动态</div>
+              <div class="tab" onclick="switchTab(this, 'tags')">话题</div>
+            </div>
+          </div>
+
+          <!-- 搜索前的初始界面 -->
+          <div id="initialContent">
+            <div class="recent-searches">
+              <div class="recent-title">
+                <h3>最近搜索</h3>
+                <button class="clear-all" onclick="clearAllSearches()">
+                  清除全部
+                </button>
+              </div>
+
+              <div id="recentSearchesList">
+                <!-- 最近搜索记录将通过JavaScript动态添加 -->
+              </div>
+            </div>
+
+            <h3 class="section-title">热门话题</h3>
+            <div class="trending-tags">
+              <div class="tag" onclick="searchTag('旅行')">旅行</div>
+              <div class="tag" onclick="searchTag('美食')">美食</div>
+              <div class="tag" onclick="searchTag('电影')">电影</div>
+              <div class="tag" onclick="searchTag('音乐')">音乐</div>
+              <div class="tag" onclick="searchTag('摄影')">摄影</div>
+              <div class="tag" onclick="searchTag('健身')">健身</div>
+              <div class="tag" onclick="searchTag('科技')">科技</div>
+              <div class="tag" onclick="searchTag('读书')">读书</div>
+            </div>
+
+            <h3 class="section-title">推荐用户</h3>
+            <div id="recommendedUsers">
+              <!-- 推荐用户将通过JavaScript动态添加 -->
+            </div>
+          </div>
+
+          <!-- 搜索结果界面 -->
+          <div id="searchResults" style="display: none">
+            <div id="allResults" class="tab-content active">
+              <!-- 全部搜索结果将通过JavaScript动态添加 -->
+            </div>
+
+            <div id="usersResults" class="tab-content">
+              <!-- 用户搜索结果将通过JavaScript动态添加 -->
+            </div>
+
+            <div id="postsResults" class="tab-content">
+              <!-- 动态搜索结果将通过JavaScript动态添加 -->
+            </div>
+
+            <div id="tagsResults" class="tab-content">
+              <!-- 话题搜索结果将通过JavaScript动态添加 -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <nav class="navbar">
+      <ul class="nav-list">
+        <li class="nav-item" onclick="window.location.href='../feed/feed.html'">
+          <div class="nav-icon">
+            <img
+              src="../../assets/img/动态底栏.png"
+              alt="动态"
+              style="width: 30px; height: 30px"
+            />
+          </div>
+          <div class="nav-text">动态</div>
+        </li>
+        <li
+          class="nav-item"
+          onclick="window.location.href='../chat/chat-list.html'"
+        >
+          <div class="nav-icon">
+            <img
+              src="../../assets/img/聊天底栏.png"
+              alt="聊天"
+              style="width: 30px; height: 30px"
+            />
+          </div>
+          <div class="nav-text">聊天</div>
+        </li>
+        <li class="nav-item active">
+          <div class="nav-icon">
+            <img
+              src="../../assets/img/搜索底栏.png"
+              alt="搜素"
+              style="width: 30px; height: 30px"
+            />
+          </div>
+          <div class="nav-text">发现</div>
+        </li>
+        <li
+          class="nav-item"
+          onclick="window.location.href='../profile/profile.html'"
+        >
+          <div class="nav-icon">
+            <img
+              src="../../assets/img/个人底栏.png"
+              alt="个人"
+              style="width: 30px; height: 30px"
+            />
+          </div>
+          <div class="nav-text">我的</div>
+        </li>
+      </ul>
+    </nav>
+    <script src="../../assets/js/storage.js"></script>
+    <script>
+      let currentUserId;
+      let activeTab = "all";
+      let recentSearches = [];
+
+      document.addEventListener("DOMContentLoaded", function () {
+        // 获取当前用户ID
+        currentUserId = AppStorage.session.get();
+        if (!currentUserId) {
+          window.location.href = "../auth/login.html";
+          return;
+        }
+
+        // 加载最近搜索记录
+        loadRecentSearches();
+
+        // 加载推荐用户
+        loadRecommendedUsers();
+
+        // 设置搜索框焦点事件
+        const searchInput = document.getElementById("searchInput");
+        searchInput.addEventListener("focus", function () {
+          document.getElementById("clearButton").style.display = "block";
+        });
+
+        searchInput.addEventListener("blur", function () {
+          if (!searchInput.value) {
+            document.getElementById("clearButton").style.display = "none";
+          }
+        });
+
+        // 设置回车键搜索
+        searchInput.addEventListener("keypress", function (e) {
+          if (e.key === "Enter" && searchInput.value.trim()) {
+            performSearch(searchInput.value.trim());
+          }
+        });
+      });
+
+      function loadRecentSearches() {
+        // 从localStorage加载最近搜索记录
+        const storedSearches = localStorage.getItem("recentSearches");
+        if (storedSearches) {
+          recentSearches = JSON.parse(storedSearches);
+        }
+
+        updateRecentSearchesUI();
+      }
+
+      function updateRecentSearchesUI() {
+        const recentSearchesList =
+          document.getElementById("recentSearchesList");
+
+        if (recentSearches.length === 0) {
+          recentSearchesList.innerHTML =
+            '<div class="empty-state">暂无搜索记录</div>';
+          return;
+        }
+
+        let searchesHTML = "";
+
+        // 最多显示5条记录
+        const displaySearches = recentSearches.slice(0, 5);
+
+        displaySearches.forEach((search, index) => {
+          searchesHTML += `
+          <div class="recent-item">
+            <div class="recent-text" onclick="performSearch('${search}')">${search}</div>
+            <button class="remove-btn" onclick="removeRecentSearch(${index})">✕</button>
+          </div>
+        `;
+        });
+
+        recentSearchesList.innerHTML = searchesHTML;
+      }
+
+      function addRecentSearch(query) {
+        // 如果已存在，先移除
+        const existingIndex = recentSearches.indexOf(query);
+        if (existingIndex !== -1) {
+          recentSearches.splice(existingIndex, 1);
+        }
+
+        // 添加到开头
+        recentSearches.unshift(query);
+
+        // 最多保存10条记录
+        if (recentSearches.length > 10) {
+          recentSearches.pop();
+        }
+
+        // 保存到localStorage
+        localStorage.setItem("recentSearches", JSON.stringify(recentSearches));
+
+        // 更新UI
+        updateRecentSearchesUI();
+      }
+
+      function removeRecentSearch(index) {
+        recentSearches.splice(index, 1);
+        localStorage.setItem("recentSearches", JSON.stringify(recentSearches));
+        updateRecentSearchesUI();
+      }
+
+      function clearAllSearches() {
+        recentSearches = [];
+        localStorage.setItem("recentSearches", JSON.stringify(recentSearches));
+        updateRecentSearchesUI();
+      }
+
+      function loadRecommendedUsers() {
+        const recommendedUsersContainer =
+          document.getElementById("recommendedUsers");
+        const users = AppStorage.users.getAll();
+
+        // 过滤掉当前用户
+        const otherUsers = users.filter((user) => user.id !== currentUserId);
+
+        // 随机选择3个用户作为推荐
+        const recommendedUsers = [];
+        const usersCopy = [...otherUsers];
+
+        for (let i = 0; i < 3 && usersCopy.length > 0; i++) {
+          const randomIndex = Math.floor(Math.random() * usersCopy.length);
+          recommendedUsers.push(usersCopy[randomIndex]);
+          usersCopy.splice(randomIndex, 1);
+        }
+
+        if (recommendedUsers.length === 0) {
+          recommendedUsersContainer.innerHTML =
+            '<div class="empty-state">暂无推荐用户</div>';
+          return;
+        }
+
+        let usersHTML = "";
+
+        recommendedUsers.forEach((user) => {
+          const isFollowing = checkIfFollowing(user.id);
+          const followBtnClass = isFollowing
+            ? "follow-btn following"
+            : "follow-btn";
+          const followBtnText = isFollowing ? "已关注" : "关注";
+
+          usersHTML += `
+          <div class="user-item">
+            <div class="user-avatar" onclick="viewProfile('${user.id}')">
+              <img src="${
+                user.avatar || "../../assets/img/默认头像.png"
+              }" alt="${
+            user.displayName
+          }" class="avatar" onerror="this.src='../../assets/img/默认头像.png';">
+            </div>
+            <div class="user-info" onclick="viewProfile('${user.id}')">
+              <div class="user-name">${user.displayName}</div>
+              <div class="user-bio">${
+                user.bio || "这个人很懒，什么都没留下"
+              }</div>
+            </div>
+            <button class="${followBtnClass}" onclick="toggleFollow('${
+            user.id
+          }', this)">${followBtnText}</button>
+          </div>
+        `;
+        });
+
+        recommendedUsersContainer.innerHTML = usersHTML;
+      }
+
+      function handleSearchInput() {
+        const searchInput = document.getElementById("searchInput");
+        const query = searchInput.value.trim();
+
+        // 显示或隐藏清除按钮
+        document.getElementById("clearButton").style.display = query
+          ? "block"
+          : "none";
+
+        if (query) {
+          // 延迟搜索，减少频繁请求
+          clearTimeout(window.searchTimeout);
+          window.searchTimeout = setTimeout(() => {
+            performSearch(query);
+          }, 500);
+        } else {
+          // 如果搜索框为空，显示初始界面
+          document.getElementById("initialContent").style.display = "block";
+          document.getElementById("searchResults").style.display = "none";
+        }
+      }
+
+      function clearSearch() {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("clearButton").style.display = "none";
+        document.getElementById("initialContent").style.display = "block";
+        document.getElementById("searchResults").style.display = "none";
+      }
+
+      function performSearch(query) {
+        // 添加到最近搜索
+        addRecentSearch(query);
+
+        // 显示搜索结果界面
+        document.getElementById("initialContent").style.display = "none";
+        document.getElementById("searchResults").style.display = "block";
+
+        // 如果是从标签点击进来的，切换到标签标签页
+        if (query.startsWith("#")) {
+          document.querySelectorAll(".tab")[3].click(); // 切换到话题标签
+        }
+
+        // 执行搜索
+        searchAll(query);
+        searchUsers(query);
+        searchPosts(query);
+        searchTags(query);
+      }
+
+      function searchTag(tag) {
+        document.getElementById("searchInput").value = "#" + tag;
+        performSearch("#" + tag);
+      }
+
+      function switchTab(tabElement, tabName) {
+        // 更新标签状态
+        document.querySelectorAll(".tab").forEach((tab) => {
+          tab.classList.remove("active");
+        });
+        tabElement.classList.add("active");
+
+        // 隐藏所有内容面板
+        document.querySelectorAll(".tab-content").forEach((pane) => {
+          pane.classList.remove("active");
+        });
+
+        // 显示选中的内容面板
+        activeTab = tabName;
+        document.getElementById(tabName + "Results").classList.add("active");
+      }
+
+      function searchAll(query) {
+        const allResultsContainer = document.getElementById("allResults");
+
+        // 搜索用户
+        const users = AppStorage.users
+          .getAll()
+          .filter((user) => user.id !== currentUserId);
+        const matchedUsers = users
+          .filter(
+            (user) =>
+              user.displayName.toLowerCase().includes(query.toLowerCase()) ||
+              user.username.toLowerCase().includes(query.toLowerCase()) ||
+              (user.bio && user.bio.toLowerCase().includes(query.toLowerCase()))
+          )
+          .slice(0, 2); // 最多显示2个用户结果
+
+        // 搜索动态
+        const posts = AppStorage.posts.getAll();
+        const matchedPosts = posts
+          .filter(
+            (post) =>
+              post.content.toLowerCase().includes(query.toLowerCase()) ||
+              (post.location &&
+                post.location.toLowerCase().includes(query.toLowerCase()))
+          )
+          .slice(0, 3); // 最多显示3个动态结果
+
+        // 搜索话题
+        const allTags = extractAllTags(posts);
+        const matchedTags = allTags
+          .filter((tag) =>
+            tag.toLowerCase().includes(query.toLowerCase().replace("#", ""))
+          )
+          .slice(0, 4); // 最多显示4个话题结果
+
+        // 组合结果
+        let resultsHTML = "";
+
+        if (matchedUsers.length > 0) {
+          resultsHTML += `<h3 class="section-title">用户</h3>`;
+          matchedUsers.forEach((user) => {
+            const isFollowing = checkIfFollowing(user.id);
+            const followBtnClass = isFollowing
+              ? "follow-btn following"
+              : "follow-btn";
+            const followBtnText = isFollowing ? "已关注" : "关注";
+
+            resultsHTML += `
+            <div class="user-item">
+              <div class="user-avatar" onclick="viewProfile('${user.id}')">
+                <img src="${user.avatar}" alt="${
+              user.displayName
+            }" class="avatar">
+              </div>
+              <div class="user-info" onclick="viewProfile('${user.id}')">
+                <div class="user-name">${highlightText(
+                  user.displayName,
+                  query
+                )}</div>
+                <div class="user-bio">${
+                  user.bio
+                    ? highlightText(user.bio, query)
+                    : "这个人很懒，什么都没留下"
+                }</div>
+              </div>
+              <button class="${followBtnClass}" onclick="toggleFollow('${
+              user.id
+            }', this)">${followBtnText}</button>
+            </div>
+          `;
+          });
+
+          if (matchedUsers.length < users.length) {
+            resultsHTML += `<div class="more-link" onclick="switchTab(document.querySelectorAll('.tab')[1], 'users')">查看更多用户 ></div>`;
+          }
+        }
+
+        if (matchedPosts.length > 0) {
+          resultsHTML += `<h3 class="section-title">动态</h3>`;
+          matchedPosts.forEach((post) => {
+            const user = AppStorage.users.getById(post.userId);
+            if (!user) return;
+
+            const hasImage = post.images && post.images.length > 0;
+
+            resultsHTML += `
+            <div class="post-item" onclick="viewPostDetail('${post.id}')">
+              <div class="post-content">
+                <div class="user-item" style="padding: 0 0 10px 0; box-shadow: none; margin: 0;">
+                  <div class="user-avatar">
+                    <img src="${user.avatar}" alt="${
+              user.displayName
+            }" class="avatar">
+                  </div>
+                  <div class="user-info">
+                    <div class="user-name">${user.displayName}</div>
+                    <div class="user-bio">${new Date(
+                      post.createdAt
+                    ).toLocaleDateString()}</div>
+                  </div>
+                </div>
+                <div class="post-text">${highlightText(
+                  post.content,
+                  query
+                )}</div>
+                ${
+                  hasImage
+                    ? `<img src="${post.images[0]}" alt="Post image" class="post-image">`
+                    : ""
+                }
+              </div>
+            </div>
+          `;
+          });
+
+          if (matchedPosts.length < posts.length) {
+            resultsHTML += `<div class="more-link" onclick="switchTab(document.querySelectorAll('.tab')[2], 'posts')">查看更多动态 ></div>`;
+          }
+        }
+
+        if (matchedTags.length > 0) {
+          resultsHTML += `<h3 class="section-title">话题</h3>`;
+          resultsHTML += `<div class="trending-tags">`;
+          matchedTags.forEach((tag) => {
+            resultsHTML += `<div class="tag" onclick="searchTag('${tag}')">#${highlightText(
+              tag,
+              query.replace("#", "")
+            )}</div>`;
+          });
+          resultsHTML += `</div>`;
+
+          if (matchedTags.length < allTags.length) {
+            resultsHTML += `<div class="more-link" onclick="switchTab(document.querySelectorAll('.tab')[3], 'tags')">查看更多话题 ></div>`;
+          }
+        }
+
+        if (
+          matchedUsers.length === 0 &&
+          matchedPosts.length === 0 &&
+          matchedTags.length === 0
+        ) {
+          resultsHTML = `<div class="empty-state">没有找到与"${query}"相关的结果</div>`;
+        }
+
+        allResultsContainer.innerHTML = resultsHTML;
+      }
+
+      function searchUsers(query) {
+        const usersResultsContainer = document.getElementById("usersResults");
+
+        const users = AppStorage.users
+          .getAll()
+          .filter((user) => user.id !== currentUserId);
+        const matchedUsers = users.filter(
+          (user) =>
+            user.displayName.toLowerCase().includes(query.toLowerCase()) ||
+            user.username.toLowerCase().includes(query.toLowerCase()) ||
+            (user.bio && user.bio.toLowerCase().includes(query.toLowerCase()))
+        );
+
+        if (matchedUsers.length === 0) {
+          usersResultsContainer.innerHTML = `<div class="empty-state">没有找到与"${query}"相关的用户</div>`;
+          return;
+        }
+
+        let usersHTML = "";
+
+        matchedUsers.forEach((user) => {
+          const isFollowing = checkIfFollowing(user.id);
+          const followBtnClass = isFollowing
+            ? "follow-btn following"
+            : "follow-btn";
+          const followBtnText = isFollowing ? "已关注" : "关注";
+
+          usersHTML += `
+          <div class="user-item">
+            <div class="user-avatar" onclick="viewProfile('${user.id}')">
+              <img src="${user.avatar}" alt="${
+            user.displayName
+          }" class="avatar">
+            </div>
+            <div class="user-info" onclick="viewProfile('${user.id}')">
+              <div class="user-name">${highlightText(
+                user.displayName,
+                query
+              )}</div>
+              <div class="user-bio">${
+                user.bio
+                  ? highlightText(user.bio, query)
+                  : "这个人很懒，什么都没留下"
+              }</div>
+            </div>
+            <button class="${followBtnClass}" onclick="toggleFollow('${
+            user.id
+          }', this)">${followBtnText}</button>
+          </div>
+        `;
+        });
+
+        usersResultsContainer.innerHTML = usersHTML;
+      }
+
+      function searchPosts(query) {
+        const postsResultsContainer = document.getElementById("postsResults");
+
+        const posts = AppStorage.posts.getAll();
+        const matchedPosts = posts.filter(
+          (post) =>
+            post.content.toLowerCase().includes(query.toLowerCase()) ||
+            (post.location &&
+              post.location.toLowerCase().includes(query.toLowerCase()))
+        );
+
+        if (matchedPosts.length === 0) {
+          postsResultsContainer.innerHTML = `<div class="empty-state">没有找到与"${query}"相关的动态</div>`;
+          return;
+        }
+
+        let postsHTML = "";
+
+        matchedPosts.forEach((post) => {
+          const user = AppStorage.users.getById(post.userId);
+          if (!user) return;
+
+          const hasImage = post.images && post.images.length > 0;
+
+          postsHTML += `
+          <div class="post-item" onclick="viewPostDetail('${post.id}')">
+            <div class="post-content">
+              <div class="user-item" style="padding: 0 0 10px 0; box-shadow: none; margin: 0;">
+                <div class="user-avatar">
+                  <img src="${user.avatar}" alt="${
+            user.displayName
+          }" class="avatar">
+                </div>
+                <div class="user-info">
+                  <div class="user-name">${user.displayName}</div>
+                  <div class="user-bio">${new Date(
+                    post.createdAt
+                  ).toLocaleDateString()}</div>
+                </div>
+              </div>
+              <div class="post-text">${highlightText(post.content, query)}</div>
+              ${
+                hasImage
+                  ? `<img src="${post.images[0]}" alt="Post image" class="post-image">`
+                  : ""
+              }
+            </div>
+          </div>
+        `;
+        });
+
+        postsResultsContainer.innerHTML = postsHTML;
+      }
+
+      function searchTags(query) {
+        const tagsResultsContainer = document.getElementById("tagsResults");
+
+        const posts = AppStorage.posts.getAll();
+        const allTags = extractAllTags(posts);
+
+        // 移除#前缀进行搜索
+        const searchTerm = query.replace("#", "").toLowerCase();
+
+        const matchedTags = allTags.filter((tag) =>
+          tag.toLowerCase().includes(searchTerm)
+        );
+
+        if (matchedTags.length === 0) {
+          tagsResultsContainer.innerHTML = `<div class="empty-state">没有找到与"${query}"相关的话题</div>`;
+          return;
+        }
+
+        let tagsHTML = `<div class="trending-tags">`;
+
+        matchedTags.forEach((tag) => {
+          tagsHTML += `<div class="tag" onclick="searchTag('${tag}')">#${highlightText(
+            tag,
+            searchTerm
+          )}</div>`;
+        });
+
+        tagsHTML += `</div>`;
+
+        // 添加相关动态
+        const tagPosts = posts
+          .filter((post) =>
+            matchedTags.some((tag) =>
+              post.content.toLowerCase().includes("#" + tag.toLowerCase())
+            )
+          )
+          .slice(0, 5);
+
+        if (tagPosts.length > 0) {
+          tagsHTML += `<h3 class="section-title">相关动态</h3>`;
+
+          tagPosts.forEach((post) => {
+            const user = AppStorage.users.getById(post.userId);
+            if (!user) return;
+
+            const hasImage = post.images && post.images.length > 0;
+
+            tagsHTML += `
+            <div class="post-item" onclick="viewPostDetail('${post.id}')">
+              <div class="post-content">
+                <div class="user-item" style="padding: 0 0 10px 0; box-shadow: none; margin: 0;">
+                  <div class="user-avatar">
+                    <img src="${user.avatar}" alt="${
+              user.displayName
+            }" class="avatar">
+                  </div>
+                    <div class="user-info">s
+                    <div class="user-name">${user.displayName}</div>
+                    <div class="user-bio">${new Date(
+                      post.createdAt
+                    ).toLocaleDateString()}</div>
+                  </div>
+                </div>
+                <div class="post-text">${highlightText(
+                  post.content,
+                  searchTerm
+                )}</div>
+                ${
+                  hasImage
+                    ? `<img src="${post.images[0]}" alt="Post image" class="post-image">`
+                    : ""
+                }
+              </div>
+            </div>
+          `;
+          });
+        }
+
+        tagsResultsContainer.innerHTML = tagsHTML;
+      }
+
+      function extractAllTags(posts) {
+        const tagsSet = new Set();
+
+        posts.forEach((post) => {
+          // 简单匹配 #标签 模式
+          const matches = post.content.match(/#(\w+)/g);
+          if (matches) {
+            matches.forEach((match) => {
+              tagsSet.add(match.substring(1)); // 移除#符号
+            });
+          }
+        });
+
+        return Array.from(tagsSet);
+      }
+
+      function highlightText(text, query) {
+        if (!query) return text;
+
+        // 移除#前缀
+        const cleanQuery = query.replace("#", "");
+
+        // 转义正则表达式特殊字符
+        const escapedQuery = cleanQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+        // 创建高亮替换的正则表达式
+        const regex = new RegExp(`(${escapedQuery})`, "gi");
+
+        // 替换匹配的文本为高亮版本
+        return text.replace(regex, '<span class="highlight">$1</span>');
+      }
+
+      function checkIfFollowing(userId) {
+        const currentUser = AppStorage.users.getById(currentUserId);
+        return (
+          currentUser &&
+          currentUser.following &&
+          currentUser.following.includes(userId)
+        );
+      }
+
+      function toggleFollow(userId, button) {
+        const currentUser = AppStorage.users.getById(currentUserId);
+        const targetUser = AppStorage.users.getById(userId);
+
+        if (!currentUser || !targetUser) {
+          alert("操作失败，请稍后重试");
+          return;
+        }
+
+        // 初始化关注列表（如果不存在）
+        if (!currentUser.following) currentUser.following = [];
+        if (!targetUser.followers) targetUser.followers = [];
+
+        const isFollowing = currentUser.following.includes(userId);
+
+        if (isFollowing) {
+          // 取消关注
+          currentUser.following = currentUser.following.filter(
+            (id) => id !== userId
+          );
+          targetUser.followers = targetUser.followers.filter(
+            (id) => id !== currentUserId
+          );
+
+          button.textContent = "关注";
+          button.classList.remove("following");
+        } else {
+          // 添加关注
+          currentUser.following.push(userId);
+          targetUser.followers.push(currentUserId);
+
+          button.textContent = "已关注";
+          button.classList.add("following");
+        }
+
+        // 更新用户数据
+        AppStorage.users.update(currentUserId, {
+          following: currentUser.following,
+        });
+        AppStorage.users.update(userId, { followers: targetUser.followers });
+      }
+
+      function viewProfile(userId) {
+        window.location.href = `../profile/user-view.html?id=${userId}`;
+      }
+
+      function viewPostDetail(postId) {
+        window.location.href = `../feed/post-detail.html?id=${postId}`;
+      }
+
+      // 动态调整气泡大小
+      function resizeBubbles() {
+        const bubbles = document.querySelectorAll('.bubble');
+        const vh = window.innerHeight / 100;
+        bubbles.forEach((bubble, index) => {
+          const size = (index % 2 === 0 ? 0.6 : 0.2) * vh * 10;
+          bubble.style.width = bubble.style.height = size + 'px';
+        });
+      }
+      window.addEventListener('resize', resizeBubbles);
+      resizeBubbles();
+    </script>
+  </body>
+</html>

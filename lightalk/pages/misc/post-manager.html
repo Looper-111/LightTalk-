@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>动态管理 - 轻语</title>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <style>
+    .post-manager-container {
+      padding-bottom: 20px;
+    }
+    
+    .tabs {
+      display: flex;
+      background-color: white;
+      margin: 15px 0;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 12px 0;
+      cursor: pointer;
+      font-weight: 500;
+      color: #666;
+      transition: all 0.3s;
+    }
+    
+    .tab.active {
+      color: #2575fc;
+      border-bottom: 2px solid #2575fc;
+      background-color: rgba(37, 117, 252, 0.05);
+    }
+    
+    .filter-bar {
+      display: flex;
+      margin-bottom: 15px;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .filter-dropdown {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background-color: white;
+      font-size: 14px;
+    }
+    
+    .search-box {
+      display: flex;
+      background-color: white;
+      border-radius: 8px;
+      padding: 5px 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      margin-bottom: 15px;
+    }
+    
+    .search-input {
+      flex: 1;
+      border: none;
+      padding: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+    
+    .search-button {
+      background: none;
+      border: none;
+      color: #2575fc;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    
+    .post-card {
+      background-color: white;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .post-header {
+      display: flex;
+      padding: 15px;
+      align-items: center;
+    }
+    
+    .post-content {
+      padding: 0 15px 15px;
+      line-height: 1.5;
+      word-break: break-word;
+      max-height: 80px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      position: relative;
+    }
+    
+    .content-fade {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 20px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1));
+    }
+    
+    .post-image-preview {
+      display: flex;
+      padding: 0 15px 15px;
+      gap: 5px;
+    }
+    
+    .post-image-item {
+      width: 60px;
+      height: 60px;
+      border-radius: 5px;
+      object-fit: cover;
+    }
+    
+    .post-stats {
+      display: flex;
+      padding: 10px 15px;
+      border-top: 1px solid #eee;
+      color: #666;
+      font-size: 14px;
+    }
+    
+    .post-stat {
+      margin-right: 20px;
+      display: flex;
+      align-items: center;
+    }
+    
+    .stat-icon {
+      margin-right: 5px;
+      font-size: 16px;
+    }
+    
+    .post-date {
+      flex: 1;
+      text-align: right;
+      font-size: 12px;
+      color: #999;
+    }
+    
+    .post-actions {
+      display: flex;
+      border-top: 1px solid #eee;
+    }
+    
+    .post-action {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 0;
+      cursor: pointer;
+      color: #666;
+      transition: background-color 0.2s;
+      font-size: 14px;
+    }
+    
+    .post-action:hover {
+      background-color: #f5f5f5;
+    }
+    
+    .delete-action {
+      color: #ff4757;
+    }
+    
+    .post-status {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 3px 8px;
+      border-radius: 15px;
+      font-size: 12px;
+      color: white;
+    }
+    
+    .status-published {
+      background-color: #4cd964;
+    }
+    
+    .status-draft {
+      background-color: #ff9500;
+    }
+    
+    .status-archived {
+      background-color: #8e8e93;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 50px 20px;
+      color: #888;
+    }
+    
+    .empty-state-icon {
+      font-size: 50px;
+      margin-bottom: 15px;
+      color: #ccc;
+    }
+    
+    .empty-state-text {
+      margin-bottom: 20px;
+    }
+    
+    .create-button {
+      background-color: #2575fc;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    
+    .batch-actions {
+      display: flex;
+      margin-bottom: 15px;
+      gap: 10px;
+    }
+    
+    .batch-action {
+      padding: 8px 15px;
+      border-radius: 6px;
+      font-size: 14px;
+      background-color: #f0f2f5;
+      cursor: pointer;
+      display: none;
+    }
+    
+    .batch-action.active {
+      display: block;
+    }
+    
+    .delete-batch {
+      background-color: #fff0f0;
+      color: #ff4757;
+    }
+    
+    .checkbox-container {
+      margin-right: 10px;
+      display: none;
+    }
+    
+    .checkbox-container.visible {
+      display: block;
+    }
+    
+    .post-checkbox {
+      width: 18px;
+      height: 18px;
+    }
+    
+    .select-all-container {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+      font-size: 14px;
+      color: #666;
+      display: none;
+    }
+    
+    .select-all-container.visible {
+      display: flex;
+    }
+    
+    .select-all-checkbox {
+      margin-right: 8px;
+    }
+    
+    .loading-spinner {
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(0, 0, 0, 0.1);
+      border-radius: 50%;
+      border-top-color: #2575fc;
+      animation: spin 1s ease-in-out infinite;
+    }
+    
+    .load-more {
+      text-align: center;
+      padding: 15px;
+      background-color: white;
+      border-radius: 8px;
+      color: #2575fc;
+      margin-top: 10px;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <button class="btn" onclick="history.back()">返回</button>
+    <h1 class="header-title">动态管理</h1>
+    <button class="btn" id="batchModeBtn" onclick="toggleBatchMode()">批量</button>
+  </header>
+  
+  <div class="container post-manager-container">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(this, 'all')">全部</div>
+      <div class="tab" onclick="switchTab(this, 'published')">已发布</div>
+      <div class="tab" onclick="switchTab(this, 'draft')">草稿</div>
+      <div class="tab" onclick="switchTab(this, 'archived')">已归档</div>
+    </div>
+    
+    <div class="filter-bar">
+      <select class="filter-dropdown" id="sortFilter" onchange="applyFilters()">
+        <option value="newest">最新发布</option>
+        <option value="oldest">最早发布</option>
+        <option value="popular">热门程度</option>
+        <option value="engagement">互动最多</option>
+      </select>
+      
+      <select class="filter-dropdown" id="contentFilter" onchange="applyFilters()">
+        <option value="all">所有内容</option>
+        <option value="text">纯文本</option>
+        <option value="image">含图片</option>
+        <option value="location">含位置</option>
+      </select>
+    </div>
+    
+    <div class="search-box">
+      <input type="text" class="search-input" id="searchInput" placeholder="搜索动态内容..." onkeyup="if(event.keyCode===13) searchPosts()">
+      <button class="search-button" onclick="searchPosts()">🔍</button>
+    </div>
+    
+    <div class="select-all-container" id="selectAllContainer">
+      <input type="checkbox" class="select-all-checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()">
+      <label for="selectAllCheckbox">全选</label>
+    </div>
+    
+    <div class="batch-actions" id="batchActions">
+      <div class="batch-action" id="publishBatchBtn" onclick="batchPublish()">发布所选</div>
+      <div class="batch-action" id="archiveBatchBtn" onclick="batchArchive()">归档所选</div>
+      <div class="batch-action delete-batch" id="deleteBatchBtn" onclick="batchDelete()">删除所选</div>
+      <div class="batch-action" id="cancelBatchBtn" onclick="toggleBatchMode()">取消</div>
+    </div>
+    
+    <div id="postsContainer">
+      <div class="loading-spinner">
+        <div class="spinner"></div>
+      </div>
+    </div>
+    
+    <div class="load-more" id="loadMoreBtn" onclick="loadMorePosts()" style="display: none;">
+      加载更多
+    </div>
+  </div>
+
+  <script src="../../assets/js/storage.js"></script>
+  <script>
+    let currentUserId;
+    let allPosts = [];
+    let displayedPosts = [];
+    let currentTab = 'all';
+    let isBatchMode = false;
+    let selectedPosts = new Set();
+    let currentPage = 1;
+    const PAGE_SIZE = 10;
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      // 获取当前用户ID
+      currentUserId = AppStorage.session.get();
+      if (!currentUserId) {
+        window.location.href = '../auth/login.html';
+        return;
+      }
+      
+      // 加载用户动态
+      loadUserPosts();
+    });
+    
+    function loadUserPosts() {
+      const postsContainer = document.getElementById('postsContainer');
+      
+      // 获取当前用户所有动态
+      allPosts = AppStorage.posts.getAll().filter(post => post.userId === currentUserId);
+      
+      // 重置页码
+      currentPage = 1;
+      
+      // 应用当前筛选
+      applyFilters();
+    }
+    
+    function applyFilters() {
+      // 获取筛选值
+      const sortValue = document.getElementById('sortFilter').value;
+      const contentValue = document.getElementById('contentFilter').value;
+      const searchValue = document.getElementById('searchInput').value.toLowerCase();
+      
+      // 筛选状态
+      let filteredPosts = allPosts;
+      
+      if (currentTab !== 'all') {
+        filteredPosts = filteredPosts.filter(post => post.status === currentTab);
+      }
+      
+      // 筛选内容类型
+      if (contentValue !== 'all') {
+        switch (contentValue) {
+          case 'text':
+            filteredPosts = filteredPosts.filter(post => 
+              (!post.images || post.images.length === 0)
+            );
+            break;
+          case 'image':
+            filteredPosts = filteredPosts.filter(post => 
+              post.images && post.images.length > 0
+            );
+            break;
+          case 'location':
+            filteredPosts = filteredPosts.filter(post => 
+              post.location && post.location.trim() !== ''
+            );
+            break;
+        }
+      }
+      
+      // 搜索筛选
+      if (searchValue) {
+        filteredPosts = filteredPosts.filter(post => 
+          post.content.toLowerCase().includes(searchValue)
+        );
+      }
+      
+      // 排序
+      switch (sortValue) {
+        case 'newest':
+          filteredPosts.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          break;
+        case 'oldest':
+          filteredPosts.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+          break;
+        case 'popular':
+          filteredPosts.sort((a, b) => (b.likes?.length || 0) - (a.likes?.length || 0));
+          break;
+        case 'engagement':
+          filteredPosts.sort((a, b) => {
+            const engagementA = (a.likes?.length || 0) + (getCommentsCount(a.id) || 0);
+            const engagementB = (b.likes?.length || 0) + (getCommentsCount(b.id) || 0);
+            return engagementB - engagementA;
+          });
+          break;
+      }
+      
+      // 保存筛选后的动态
+      displayedPosts = filteredPosts;
+      
+      // 渲染第一页
+      renderPosts();
+    }
+    
+    function renderPosts() {
+      const postsContainer = document.getElementById('postsContainer');
+      
+      // 获取当前页的动态
+      const startIndex = 0;
+      const endIndex = currentPage * PAGE_SIZE;
+      const currentPagePosts = displayedPosts.slice(startIndex, endIndex);
+      
+      // 检查是否还有更多动态
+      const hasMorePosts = displayedPosts.length > endIndex;
+      document.getElementById('loadMoreBtn').style.display = hasMorePosts ? 'block' : 'none';
+      
+      // 没有动态显示空状态
+      if (displayedPosts.length === 0) {
+        postsContainer.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📝</div>
+            <div class="empty-state-text">还没有${getTabName(currentTab)}的动态</div>
+            <button class="create-button" onclick="createNewPost()">创建新动态</button>
+          </div>
+        `;
+        return;
+      }
+      
+      let postsHTML = '';
+      
+      currentPagePosts.forEach(post => {
+        const likesCount = post.likes ? post.likes.length : 0;
+        const commentsCount = getCommentsCount(post.id);
+        const formattedDate = formatRelativeTime(post.createdAt);
+        const statusClass = `status-${post.status || 'published'}`;
+        const statusText = getStatusText(post.status);
+        
+        let imagesHTML = '';
+        if (post.images && post.images.length > 0) {
+          imagesHTML = '<div class="post-image-preview">';
+          const previewCount = Math.min(3, post.images.length);
+          
+          for (let i = 0; i < previewCount; i++) {
+            imagesHTML += `<img src="${post.images[i]}" class="post-image-item" alt="Post image">`;
+          }
+          
+          if (post.images.length > 3) {
+            imagesHTML += `<div class="post-image-item" style="display:flex;align-items:center;justify-content:center;background:#f0f2f5;">+${post.images.length - 3}</div>`;
+          }
+          
+          imagesHTML += '</div>';
+        }
+        
+        postsHTML += `
+          <div class="post-card" data-id="${post.id}">
+            <div class="post-status ${statusClass}">${statusText}</div>
+            <div class="post-header">
+              <div class="checkbox-container ${isBatchMode ? 'visible' : ''}">
+                <input type="checkbox" class="post-checkbox" data-id="${post.id}" 
+                  ${selectedPosts.has(post.id) ? 'checked' : ''} onchange="togglePostSelection('${post.id}')">
+              </div>
+              <div class="post-content" onclick="viewPostDetail('${post.id}')">
+                ${post.content}
+                <div class="content-fade"></div>
+              </div>
+            </div>
+            ${imagesHTML}
+            <div class="post-stats">
+              <div class="post-stat">
+                <span class="stat-icon">❤️</span> ${likesCount}
+              </div>
+              <div class="post-stat">
+                <span class="stat-icon">💬</span> ${commentsCount}
+              </div>
+              <div class="post-date">${formattedDate}</div>
+            </div>
+            <div class="post-actions">
+              <div class="post-action" onclick="editPost('${post.id}')">
+                <span class="stat-icon">✏️</span> 编辑
+              </div>
+              ${post.status === 'draft' ? 
+                `<div class="post-action" onclick="publishPost('${post.id}')">
+                  <span class="stat-icon">📢</span> 发布
+                </div>` : 
+                `<div class="post-action" onclick="toggleArchivePost('${post.id}')">
+                  <span class="stat-icon">${post.status === 'archived' ? '🔄' : '📁'}</span> 
+                  ${post.status === 'archived' ? '恢复' : '归档'}
+                </div>`
+              }
+              <div class="post-action delete-action" onclick="deletePost('${post.id}')">
+                <span class="stat-icon">🗑️</span> 删除
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      
+      postsContainer.innerHTML = postsHTML;
+    }
+    
+    function getCommentsCount(postId) {
+      const comments = AppStorage.comments.getByPostId(postId);
+      return comments ? comments.length : 0;
+    }
+    
+    function getStatusText(status) {
+      switch (status) {
+        case 'draft': return '草稿';
+        case 'archived': return '已归档';
+        default: return '已发布';
+      }
+    }
+    
+    function getTabName(tab) {
+      switch (tab) {
+        case 'published': return '已发布';
+        case 'draft': return '草稿';
+        case 'archived': return '已归档';
+        default: return '';
+      }
+    }
+    
+    function switchTab(tabElement, tabName) {
+      // 更新标签状态
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      tabElement.classList.add('active');
+      
+      // 设置当前标签
+      currentTab = tabName;
+      
+      // 应用过滤
+      applyFilters();
+    }
+    
+    function searchPosts() {
+      applyFilters();
+    }
+    
+    function loadMorePosts() {
+      currentPage++;
+      renderPosts();
+    }
+    
+    function createNewPost() {
+      // 跳转到 post.html 并携带参数表明是创建新动态
+      window.location.href = '../feed/post.html?action=create';
+    }
+    
+    function viewPostDetail(postId) {
+      window.location.href = `../feed/post-detail.html?id=${postId}`;
+    }
+    
+    function editPost(postId) {
+      window.location.href = `../feed/create-post.html?edit=${postId}`;
+    }
+    
+    function publishPost(postId) {
+      if (confirm('确定要发布这条动态吗？')) {
+        const post = AppStorage.posts.getById(postId);
+        if (post) {
+          post.status = 'published';
+          
+          if (!post.createdAt) {
+            post.createdAt = new Date().toISOString();
+          }
+          
+          AppStorage.posts.update(postId, post);
+          
+          // 刷新列表
+          applyFilters();
+          
+          alert('动态已发布');
+        }
+      }
+    }
+    
+    function toggleArchivePost(postId) {
+      const post = AppStorage.posts.getById(postId);
+      if (!post) return;
+      
+      const isArchived = post.status === 'archived';
+      const action = isArchived ? '恢复' : '归档';
+      
+      if (confirm(`确定要${action}这条动态吗？`)) {
+        post.status = isArchived ? 'published' : 'archived';
+        AppStorage.posts.update(postId, post);
+        
+        // 刷新列表
+        applyFilters();
+        
+        alert(`动态已${action}`);
+      }
+    }
+    
+    function deletePost(postId) {
+      if (confirm('确定要删除这条动态吗？此操作不可恢复。')) {
+        AppStorage.posts.delete(postId);
+        
+        // 刷新列表
+        loadUserPosts();
+        
+        alert('动态已删除');
+      }
+    }
+    
+    function toggleBatchMode() {
+      isBatchMode = !isBatchMode;
+      
+      // 更新批量操作按钮
+      document.getElementById('batchModeBtn').textContent = isBatchMode ? '取消' : '批量';
+      
+      // 显示/隐藏批量操作相关元素
+      document.getElementById('selectAllContainer').classList.toggle('visible', isBatchMode);
+      document.querySelectorAll('.checkbox-container').forEach(container => {
+        container.classList.toggle('visible', isBatchMode);
+      });
+      
+      // 显示/隐藏批量操作按钮
+      const batchActions = document.querySelectorAll('.batch-action');
+      batchActions.forEach(action => {
+        action.classList.toggle('active', isBatchMode);
+      });
+      
+      // 重置选择状态
+      if (!isBatchMode) {
+        selectedPosts.clear();
+        document.getElementById('selectAllCheckbox').checked = false;
+      }
+      
+      // 更新UI
+      updateBatchActionButtons();
+    }
+    
+    function togglePostSelection(postId) {
+      if (selectedPosts.has(postId)) {
+        selectedPosts.delete(postId);
+      } else {
+        selectedPosts.add(postId);
+      }
+      
+      updateBatchActionButtons();
+    }
+    
+    function toggleSelectAll() {
+      const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+      const checkboxes = document.querySelectorAll('.post-checkbox');
+      
+      if (selectAllCheckbox.checked) {
+        // 全选
+        checkboxes.forEach(checkbox => {
+          const postId = checkbox.getAttribute('data-id');
+          selectedPosts.add(postId);
+          checkbox.checked = true;
+        });
+      } else {
+        // 取消全选
+        selectedPosts.clear();
+        checkboxes.forEach(checkbox => {
+          checkbox.checked = false;
+        });
+      }
+      
+      updateBatchActionButtons();
+    }
+    
+    function updateBatchActionButtons() {
+      const hasDrafts = Array.from(selectedPosts).some(postId => {
+        const post = AppStorage.posts.getById(postId);
+        return post && post.status === 'draft';
+      });
+      
+      const hasPublished = Array.from(selectedPosts).some(postId => {
+        const post = AppStorage.posts.getById(postId);
+        return post && post.status === 'published';
+      });
+      
+      const hasArchived = Array.from(selectedPosts).some(postId => {
+        const post = AppStorage.posts.getById(postId);
+        return post && post.status === 'archived';
+      });
+      
+      // 更新批量操作按钮状态
+      document.getElementById('publishBatchBtn').style.display = hasDrafts ? 'block' : 'none';
+      document.getElementById('archiveBatchBtn').style.display = hasPublished ? 'block' : 'none';
+      document.getElementById('deleteBatchBtn').style.display = selectedPosts.size > 0 ? 'block' : 'none';
+    }
+    
+    function batchPublish() {
+      if (selectedPosts.size === 0) return;
+      
+      if (confirm(`确定要发布选中的 ${selectedPosts.size} 条动态吗？`)) {
+        let publishCount = 0;
+        
+        selectedPosts.forEach(postId => {
+          const post = AppStorage.posts.getById(postId);
+          if (post && post.status === 'draft') {
+            post.status = 'published';
+            
+            if (!post.createdAt) {
+              post.createdAt = new Date().toISOString();
+            }
+            
+            AppStorage.posts.update(postId, post);
+            publishCount++;
+          }
+        });
+        
+        // 重置选择
+        selectedPosts.clear();
+        
+        // 刷新列表
+        applyFilters();
+        
+        // 更新UI
+        toggleBatchMode();
+        
+        alert(`已发布 ${publishCount} 条动态`);
+      }
+    }
+    
+    function batchArchive() {
+      if (selectedPosts.size === 0) return;
+      
+      if (confirm(`确定要归档选中的 ${selectedPosts.size} 条动态吗？`)) {
+        let archiveCount = 0;
+        
+        selectedPosts.forEach(postId => {
+          const post = AppStorage.posts.getById(postId);
+          if (post && post.status === 'published') {
+            post.status = 'archived';
+            AppStorage.posts.update(postId, post);
+            archiveCount++;
+          }
+        });
+        
+        // 重置选择
+        selectedPosts.clear();
+        
+        // 刷新列表
+        applyFilters();
+        
+        // 更新UI
+        toggleBatchMode();
+        
+        alert(`已归档 ${archiveCount} 条动态`);
+      }
+    }
+    
+    function batchDelete() {
+      if (selectedPosts.size === 0) return;
+      
+      if (confirm(`确定要删除选中的 ${selectedPosts.size} 条动态吗？此操作不可恢复。`)) {
+        selectedPosts.forEach(postId => {
+          AppStorage.posts.delete(postId);
+        });
+        
+        // 重置选择
+        selectedPosts.clear();
+        
+        // 刷新列表
+        loadUserPosts();
+        
+        // 更新UI
+        toggleBatchMode();
+        
+        alert('已删除选中的动态');
+      }
+    }
+    
+    function formatRelativeTime(timestamp) {
+      const now = new Date();
+      const date = new Date(timestamp);
+      const diffSeconds = Math.floor((now - date) / 1000);
+      
+      if (diffSeconds < 60) {
+        return '刚刚';
+      } else if (diffSeconds < 3600) {
+        return Math.floor(diffSeconds / 60) + '分钟前';
+      } else if (diffSeconds < 86400) {
+        return Math.floor(diffSeconds / 3600) + '小时前';
+      } else if (diffSeconds < 604800) {
+        return Math.floor(diffSeconds / 86400) + '天前';
+      } else {
+        return date.toLocaleDateString();
+      }
+    }
+  </script>
+</body>
+</html>

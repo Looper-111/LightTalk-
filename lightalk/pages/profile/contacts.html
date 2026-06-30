@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>联系人 - 轻语</title>
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+    <style>
+      .contacts-container {
+        padding-bottom: 20px;
+      }
+
+      .search-box {
+        position: relative;
+        margin: 15px 0;
+      }
+
+      .search-input {
+        width: 100%;
+        padding: 12px 40px 12px 15px;
+        border: none;
+        border-radius: 10px;
+        background-color: white;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        font-size: 15px;
+      }
+
+      .search-icon {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #999;
+        font-size: 18px;
+      }
+
+      .tabs {
+        display: flex;
+        background-color: white;
+        margin-bottom: 15px;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      }
+
+      .tab {
+        flex: 1;
+        text-align: center;
+        padding: 12px 0;
+        cursor: pointer;
+        font-weight: 500;
+        color: #666;
+        transition: all 0.3s;
+      }
+
+      .tab.active {
+        color: #2575fc;
+        border-bottom: 2px solid #2575fc;
+        background-color: rgba(37, 117, 252, 0.05);
+      }
+
+      .section-title {
+        font-size: 14px;
+        font-weight: 600;
+        margin: 20px 0 10px;
+        color: #666;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .section-action {
+        color: #2575fc;
+        font-size: 13px;
+        font-weight: normal;
+      }
+
+      .contact-card {
+        background-color: white;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+      }
+
+      .contact-index {
+        background-color: #f5f7fa;
+        padding: 5px 15px;
+        font-weight: 600;
+        color: #666;
+        font-size: 14px;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+
+      .contact-item {
+        display: flex;
+        padding: 12px 15px;
+        align-items: center;
+        border-bottom: 1px solid #f0f2f5;
+        cursor: pointer;
+      }
+
+      .contact-item:last-child {
+        border-bottom: none;
+      }
+
+      .contact-item:active {
+        background-color: #f9fafc;
+      }
+
+      .contact-avatar {
+        margin-right: 12px;
+        position: relative;
+      }
+
+      .contact-online {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 10px;
+        height: 10px;
+        background-color: #4cd964;
+        border-radius: 50%;
+        border: 2px solid white;
+      }
+
+      .contact-info {
+        flex: 1;
+      }
+
+      .contact-name {
+        font-weight: 500;
+        margin-bottom: 3px;
+      }
+
+      .contact-status {
+        font-size: 13px;
+        color: #999;
+      }
+
+      .contact-action {
+        color: #2575fc;
+        font-size: 14px;
+        padding: 5px 10px;
+        border-radius: 15px;
+        background-color: #f0f4ff;
+      }
+
+      .contact-action.following {
+        color: #666;
+        background-color: #f0f2f5;
+      }
+
+      .invite-card {
+        background-color: white;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        padding: 15px;
+      }
+
+      .invite-title {
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+
+      .invite-description {
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 15px;
+        line-height: 1.5;
+      }
+
+      .invite-buttons {
+        display: flex;
+        gap: 10px;
+      }
+
+      .invite-button {
+        flex: 1;
+        padding: 10px;
+        text-align: center;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      .invite-button.primary {
+        background-color: #2575fc;
+        color: white;
+      }
+
+      .invite-button.secondary {
+        background-color: #f0f2f5;
+        color: #666;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 30px 20px;
+        color: #888;
+      }
+
+      .empty-icon {
+        font-size: 50px;
+        margin-bottom: 15px;
+        color: #ccc;
+      }
+
+      .empty-text {
+        margin-bottom: 20px;
+      }
+
+      .action-button {
+        background-color: #2575fc;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-size: 15px;
+        cursor: pointer;
+      }
+
+      .floating-action {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background-color: #2575fc;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        box-shadow: 0 3px 8px rgba(37, 117, 252, 0.3);
+        cursor: pointer;
+        z-index: 10;
+      }
+
+      .index-navigator {
+        position: fixed;
+        right: 5px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        z-index: 5;
+      }
+
+      .index-item {
+        font-size: 12px;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #999;
+        cursor: pointer;
+      }
+
+      .index-item:active {
+        color: #2575fc;
+        font-weight: bold;
+      }
+
+      .quick-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .quick-action {
+        background-color: white;
+        border-radius: 10px;
+        padding: 15px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        display: flex;
+        align-items: center;
+        width: calc(50% - 5px);
+        cursor: pointer;
+      }
+
+      .quick-action-icon {
+        width: 40px;
+        height: 40px;
+        background-color: #f0f4ff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 12px;
+        font-size: 20px;
+        color: #2575fc;
+      }
+
+      .quick-action-text {
+        font-weight: 500;
+        color: #333;
+      }
+
+      .loading-spinner {
+        display: flex;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .spinner {
+        width: 30px;
+        height: 30px;
+        border: 3px solid rgba(0, 0, 0, 0.1);
+        border-radius: 50%;
+        border-top-color: #2575fc;
+        animation: spin 1s ease-in-out infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <button class="btn" onclick="history.back()">返回</button>
+      <h1 class="header-title">联系人</h1>
+      <button class="btn" onclick="openSettings()">设置</button>
+    </header>
+
+    <div class="container contacts-container">
+      <div class="search-box">
+        <input
+          type="text"
+          class="search-input"
+          id="searchInput"
+          placeholder="搜索联系人..."
+          oninput="searchContacts()"
+        />
+        <span class="search-icon">🔍</span>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this, 'friends')">好友</div>
+        <div class="tab" onclick="switchTab(this, 'following')">关注</div>
+        <div class="tab" onclick="switchTab(this, 'followers')">粉丝</div>
+      </div>
+
+      <div id="friendsTab" class="tab-content">
+        <div class="quick-actions">
+          <div class="quick-action" onclick="createGroup()">
+            <div class="quick-action-icon">👥</div>
+            <div class="quick-action-text">创建群聊</div>
+          </div>
+          <div class="quick-action" onclick="showContacts()">
+            <div class="quick-action-icon">📱</div>
+            <div class="quick-action-text">通讯录好友</div>
+          </div>
+          <div class="quick-action" onclick="showNearby()">
+            <div class="quick-action-icon">📍</div>
+            <div class="quick-action-text">附近的人</div>
+          </div>
+          <div class="quick-action" onclick="scanQRCode()">
+            <div class="quick-action-icon">📷</div>
+            <div class="quick-action-text">扫一扫</div>
+          </div>
+        </div>
+
+        <div class="invite-card">
+          <div class="invite-title">邀请好友</div>
+          <div class="invite-description">
+            邀请好友加入社交圈，一起分享生活点滴，建立更紧密的社交连接。
+          </div>
+          <div class="invite-buttons">
+            <div class="invite-button primary" onclick="inviteContacts()">
+              邀请好友
+            </div>
+            <div class="invite-button secondary" onclick="shareQRCode()">
+              分享二维码
+            </div>
+          </div>
+        </div>
+
+        <div id="friendsList">
+          <div class="loading-spinner">
+            <div class="spinner"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="followingTab" class="tab-content" style="display: none">
+        <div class="section-title">
+          我的关注
+          <span class="section-action" onclick="manageFollowing()">管理</span>
+        </div>
+
+        <div id="followingList">
+          <div class="loading-spinner">
+            <div class="spinner"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="followersTab" class="tab-content" style="display: none">
+        <div class="section-title">
+          我的粉丝
+          <span class="section-action" onclick="viewAll('followers')"
+            >查看全部</span
+          >
+        </div>
+
+        <div id="followersList">
+          <div class="loading-spinner">
+            <div class="spinner"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="floating-action" onclick="addContact()">+</div>
+
+      <div class="index-navigator" id="indexNavigator">
+        <!-- 字母索引将通过JavaScript动态添加 -->
+      </div>
+    </div>
+
+    <script src="../../assets/js/storage.js"></script>
+    <script>
+      let currentUserId;
+      let currentTab = "friends";
+      let allContacts = [];
+      let allFollowing = [];
+      let allFollowers = [];
+      let filteredContacts = [];
+      const letterIndexes = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#".split("");
+
+      document.addEventListener("DOMContentLoaded", function () {
+        // 获取当前用户ID
+        currentUserId = AppStorage.session.get();
+        if (!currentUserId) {
+          window.location.href = "../auth/login.html";
+          return;
+        }
+
+        // 加载联系人数据
+        loadContacts();
+
+        // 加载关注和粉丝
+        loadFollowing();
+        loadFollowers();
+
+        // 创建字母索引导航
+        createIndexNavigator();
+      });
+
+      function loadContacts() {
+        // 模拟加载联系人数据
+        setTimeout(() => {
+          // 获取当前用户的好友
+          const currentUser = AppStorage.users.getById(currentUserId);
+          if (!currentUser || !currentUser.friends) {
+            showEmptyState(
+              "friendsList",
+              "还没有好友",
+              "开始添加好友，建立你的社交网络吧！",
+              "添加好友",
+              "addContact()"
+            );
+            return;
+          }
+
+          // 获取所有用户
+          const allUsers = AppStorage.users.getAll();
+
+          // 过滤出好友用户
+          allContacts = allUsers.filter(
+            (user) =>
+              currentUser.friends.includes(user.id) && user.id !== currentUserId
+          );
+
+          // 按姓名排序
+          allContacts.sort((a, b) =>
+            a.displayName.localeCompare(b.displayName, "zh")
+          );
+
+          // 将联系人按首字母分组
+          const groupedContacts = groupContactsByInitial(allContacts);
+
+          // 渲染联系人列表
+          renderContactsList(groupedContacts);
+        }, 500);
+      }
+
+      function loadFollowing() {
+        // 模拟加载关注数据
+        setTimeout(() => {
+          // 获取当前用户的关注
+          const currentUser = AppStorage.users.getById(currentUserId);
+          if (!currentUser || !currentUser.following) {
+            showEmptyState(
+              "followingList",
+              "还没有关注任何人",
+              "开始关注感兴趣的用户，获取他们的最新动态！",
+              "发现用户",
+              "discoverUsers()"
+            );
+            return;
+          }
+
+          // 获取所有用户
+          const allUsers = AppStorage.users.getAll();
+
+          // 过滤出关注的用户
+          allFollowing = allUsers.filter(
+            (user) =>
+              currentUser.following.includes(user.id) &&
+              user.id !== currentUserId
+          );
+
+          // 按姓名排序
+          allFollowing.sort((a, b) =>
+            a.displayName.localeCompare(b.displayName, "zh")
+          );
+
+          // 渲染关注列表
+          renderFollowingList(allFollowing);
+        }, 700);
+      }
+
+      function loadFollowers() {
+        // 模拟加载粉丝数据
+        setTimeout(() => {
+          // 获取当前用户的粉丝（查找关注了当前用户的用户）
+          const allUsers = AppStorage.users.getAll();
+
+          allFollowers = allUsers.filter((user) => {
+            return (
+              user.following &&
+              user.following.includes(currentUserId) &&
+              user.id !== currentUserId
+            );
+          });
+
+          // 按姓名排序
+          allFollowers.sort((a, b) =>
+            a.displayName.localeCompare(b.displayName, "zh")
+          );
+
+          // 渲染粉丝列表
+          renderFollowersList(allFollowers);
+        }, 800);
+      }
+
+      function groupContactsByInitial(contacts) {
+        const grouped = {};
+
+        // 为每个字母创建空数组
+        letterIndexes.forEach((letter) => {
+          grouped[letter] = [];
+        });
+
+        // 将联系人分组到对应的首字母下
+        contacts.forEach((contact) => {
+          const initial = getInitial(contact.displayName);
+          if (grouped[initial]) {
+            grouped[initial].push(contact);
+          } else {
+            // 如果不是字母，放入#分组
+            grouped["#"].push(contact);
+          }
+        });
+
+        // 过滤掉空的分组
+        return Object.keys(grouped)
+          .filter((key) => grouped[key].length > 0)
+          .reduce((obj, key) => {
+            obj[key] = grouped[key];
+            return obj;
+          }, {});
+      }
+
+      function getInitial(name) {
+        // 获取名字的首字母，转为大写
+        const first = name.charAt(0).toUpperCase();
+
+        // 检查是否是英文字母
+        if (/[A-Z]/.test(first)) {
+          return first;
+        }
+
+        // 对于中文和其他字符，返回#
+        return "#";
+      }
+
+      function renderContactsList(groupedContacts) {
+        const container = document.getElementById("friendsList");
+
+        if (Object.keys(groupedContacts).length === 0) {
+          showEmptyState(
+            "friendsList",
+            "还没有好友",
+            "开始添加好友，建立你的社交网络吧！",
+            "添加好友",
+            "addContact()"
+          );
+          return;
+        }
+
+        let html = "";
+
+        // 为每个字母分组创建联系人列表
+        Object.keys(groupedContacts)
+          .sort()
+          .forEach((letter) => {
+            const contacts = groupedContacts[letter];
+
+            html += `
+          <div class="contact-card" id="index-${letter}">
+            <div class="contact-index">${letter}</div>
+        `;
+
+            contacts.forEach((contact) => {
+              const isOnline = Math.random() > 0.5; // 模拟在线状态
+              const status = isOnline ? "在线" : "离线";
+
+              html += `
+            <div class="contact-item" onclick="viewContact('${contact.id}')">
+              <div class="contact-avatar">
+                <img src="${user.avatar || "../../assets/img/默认头像.png"}"
+                }" alt="${
+                  contact.displayName
+                }" class="avatar" onerror="this.src='../../assets/img/默认头像.png'">
+                ${isOnline ? '<div class="contact-online"></div>' : ""}
+              </div>
+              <div class="contact-info">
+                <div class="contact-name">${contact.displayName}</div>
+                <div class="contact-status">${status}</div>
+              </div>
+              <div class="contact-action" onclick="event.stopPropagation(); startChat('${
+                contact.id
+              }')">聊天</div>
+            </div>
+          `;
+            });
+
+            html += `</div>`;
+          });
+
+        container.innerHTML = html;
+      }
+
+      function renderFollowingList(following) {
+        const container = document.getElementById("followingList");
+
+        if (following.length === 0) {
+          showEmptyState(
+            "followingList",
+            "还没有关注任何人",
+            "开始关注感兴趣的用户，获取他们的最新动态！",
+            "发现用户",
+            "discoverUsers()"
+          );
+          return;
+        }
+
+        let html = '<div class="contact-card">';
+
+        following.forEach((user) => {
+          html += `
+          <div class="contact-item" onclick="viewContact('${user.id}')">
+            <div class="contact-avatar">
+              <img src="${user.avatar || "../../assets/img/默认头像.png"}"
+              }" alt="${
+                user.displayName
+              }" class="avatar" onerror="this.src='../../assets/img/默认头像.png'">
+            </div>
+            <div class="contact-info">
+              <div class="contact-name">${user.displayName}</div>
+              <div class="contact-status">关注中</div>
+            </div>
+            <div class="contact-action following" onclick="event.stopPropagation(); unfollowUser('${
+              user.id
+            }')">已关注</div>
+          </div>
+        `;
+        });
+
+        html += "</div>";
+        container.innerHTML = html;
+      }
+
+      function renderFollowersList(followers) {
+        const container = document.getElementById("followersList");
+
+        if (followers.length === 0) {
+          showEmptyState(
+            "followersList",
+            "还没有粉丝",
+            "分享更多精彩内容，吸引更多人关注你！",
+            "创建动态",
+            "createPost()"
+          );
+          return;
+        }
+
+        let html = '<div class="contact-card">';
+
+        // 只显示前5个粉丝
+        const previewFollowers = followers.slice(0, 5);
+
+        previewFollowers.forEach((user) => {
+          // 检查当前用户是否已关注此粉丝
+          const currentUser = AppStorage.users.getById(currentUserId);
+          const isFollowing =
+            currentUser.following && currentUser.following.includes(user.id);
+
+          html += `
+          <div class="contact-item" onclick="viewContact('${user.id}')">
+            <div class="contact-avatar">
+              <img src="${user.avatar || "../../assets/img/默认头像.png"}"
+              }" alt="${
+                user.displayName
+              }" class="avatar" onerror="this.src='../../assets/img/默认头像.png'">
+            </div>
+            <div class="contact-info">
+              <div class="contact-name">${user.displayName}</div>
+              <div class="contact-status">关注了你</div>
+            </div>
+            <div class="contact-action ${
+              isFollowing ? "following" : ""
+            }" onclick="event.stopPropagation(); toggleFollow('${
+            user.id
+          }', ${isFollowing})">
+              ${isFollowing ? "已关注" : "关注"}
+            </div>
+          </div>
+        `;
+        });
+
+        if (followers.length > 5) {
+          html += `
+          <div class="contact-item" onclick="viewAll('followers')" style="justify-content: center; color: #2575fc;">
+            查看全部 ${followers.length} 位粉丝
+          </div>
+        `;
+        }
+
+        html += "</div>";
+        container.innerHTML = html;
+      }
+
+      function showEmptyState(
+        containerId,
+        title,
+        message,
+        buttonText,
+        buttonAction
+      ) {
+        const container = document.getElementById(containerId);
+
+        container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">👥</div>
+          <div class="empty-text">
+            <h3>${title}</h3>
+            <p>${message}</p>
+          </div>
+          <button class="action-button" onclick="${buttonAction}">${buttonText}</button>
+        </div>
+      `;
+      }
+
+      function searchContacts() {
+        const searchText = document
+          .getElementById("searchInput")
+          .value.toLowerCase();
+
+        if (currentTab === "friends") {
+          // 搜索好友
+          if (searchText.trim() === "") {
+            // 如果搜索框为空，显示所有联系人
+            const groupedContacts = groupContactsByInitial(allContacts);
+            renderContactsList(groupedContacts);
+          } else {
+            // 过滤联系人
+            const filtered = allContacts.filter(
+              (contact) =>
+                contact.displayName.toLowerCase().includes(searchText) ||
+                (contact.username &&
+                  contact.username.toLowerCase().includes(searchText))
+            );
+
+            if (filtered.length === 0) {
+              showEmptyState(
+                "friendsList",
+                "没有找到匹配的联系人",
+                "尝试其他搜索词或添加新好友",
+                "添加好友",
+                "addContact()"
+              );
+            } else {
+              const groupedFiltered = groupContactsByInitial(filtered);
+              renderContactsList(groupedFiltered);
+            }
+          }
+        } else if (currentTab === "following") {
+          // 搜索关注
+          if (searchText.trim() === "") {
+            renderFollowingList(allFollowing);
+          } else {
+            const filtered = allFollowing.filter(
+              (user) =>
+                user.displayName.toLowerCase().includes(searchText) ||
+                (user.username &&
+                  user.username.toLowerCase().includes(searchText))
+            );
+
+            if (filtered.length === 0) {
+              showEmptyState(
+                "followingList",
+                "没有找到匹配的关注",
+                "尝试其他搜索词或发现新用户",
+                "发现用户",
+                "discoverUsers()"
+              );
+            } else {
+              renderFollowingList(filtered);
+            }
+          }
+        } else if (currentTab === "followers") {
+          // 搜索粉丝
+          if (searchText.trim() === "") {
+            renderFollowersList(allFollowers);
+          } else {
+            const filtered = allFollowers.filter(
+              (user) =>
+                user.displayName.toLowerCase().includes(searchText) ||
+                (user.username &&
+                  user.username.toLowerCase().includes(searchText))
+            );
+
+            if (filtered.length === 0) {
+              showEmptyState(
+                "followersList",
+                "没有找到匹配的粉丝",
+                "尝试其他搜索词",
+                "返回",
+                "clearSearch()"
+              );
+            } else {
+              renderFollowersList(filtered);
+            }
+          }
+        }
+      }
+
+      function clearSearch() {
+        document.getElementById("searchInput").value = "";
+        searchContacts();
+      }
+
+      function switchTab(tabElement, tabName) {
+        // 更新标签状态
+        document.querySelectorAll(".tab").forEach((tab) => {
+          tab.classList.remove("active");
+        });
+        tabElement.classList.add("active");
+
+        // 隐藏所有标签内容
+        document.querySelectorAll(".tab-content").forEach((content) => {
+          content.style.display = "none";
+        });
+
+        // 显示当前标签内容
+        document.getElementById(`${tabName}Tab`).style.display = "block";
+
+        // 保存当前标签
+        currentTab = tabName;
+
+        // 根据标签类型显示/隐藏索引导航
+        document.getElementById("indexNavigator").style.display =
+          tabName === "friends" ? "flex" : "none";
+
+        // 清空搜索
+        document.getElementById("searchInput").value = "";
+
+        // 根据标签类型更改搜索框占位符
+        const placeholders = {
+          friends: "搜索联系人...",
+          following: "搜索关注...",
+          followers: "搜索粉丝...",
+        };
+        document.getElementById("searchInput").placeholder =
+          placeholders[tabName];
+      }
+
+      function createIndexNavigator() {
+        const container = document.getElementById("indexNavigator");
+
+        let html = "";
+        letterIndexes.forEach((letter) => {
+          html += `<div class="index-item" onclick="scrollToIndex('${letter}')">${letter}</div>`;
+        });
+
+        container.innerHTML = html;
+      }
+
+      function scrollToIndex(letter) {
+        const element = document.getElementById(`index-${letter}`);
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth" });
+        }
+      }
+
+      function viewContact(userId) {
+        window.location.href = `../profile/user-view.html?id=${userId}`;
+      }
+
+      function startChat(userId) {
+        window.location.href = `../messages/chat.html?id=${userId}`;
+      }
+
+      function addContact() {
+        // 显示添加联系人的选项
+        const options = ["搜索用户", "扫描二维码", "通讯录好友", "附近的人"];
+        const option = prompt(
+          "添加好友：\n1. 搜索用户\n2. 扫描二维码\n3. 通讯录好友\n4. 附近的人"
+        );
+
+        if (option && option >= 1 && option <= 4) {
+          switch (parseInt(option)) {
+            case 1:
+              window.location.href = "../discover/search.html";
+              break;
+            case 2:
+              scanQRCode();
+              break;
+            case 3:
+              showContacts();
+              break;
+            case 4:
+              showNearby();
+              break;
+          }
+        }
+      }
+
+      function unfollowUser(userId) {
+        if (confirm("确定要取消关注该用户吗？")) {
+          // 获取当前用户
+          const currentUser = AppStorage.users.getById(currentUserId);
+          if (!currentUser || !currentUser.following) return;
+
+          // 移除关注
+          currentUser.following = currentUser.following.filter(
+            (id) => id !== userId
+          );
+
+          // 更新用户数据
+          AppStorage.users.update(currentUserId, {
+            following: currentUser.following,
+          });
+
+          // 重新加载关注列表
+          loadFollowing();
+
+          alert("已取消关注");
+        }
+      }
+
+      function toggleFollow(userId, isFollowing) {
+        // 阻止事件冒泡
+        event.stopPropagation();
+
+        // 获取当前用户
+        const currentUser = AppStorage.users.getById(currentUserId);
+        if (!currentUser) return;
+
+        // 初始化following数组（如果不存在）
+        if (!currentUser.following) currentUser.following = [];
+
+        if (isFollowing) {
+          // 取消关注
+          currentUser.following = currentUser.following.filter(
+            (id) => id !== userId
+          );
+          alert("已取消关注");
+        } else {
+          // 添加关注
+          currentUser.following.push(userId);
+          alert("已关注");
+        }
+
+        // 更新用户数据
+        AppStorage.users.update(currentUserId, {
+          following: currentUser.following,
+        });
+
+        // 重新加载粉丝列表
+        loadFollowers();
+      }
+
+      function createGroup() {
+        window.location.href = "../messages/create-group.html";
+      }
+      function showContacts() {
+        // 模拟请求通讯录权限
+        if (confirm('允许"社交圈"访问您的通讯录以查找好友？')) {
+          alert("已获取通讯录权限");
+
+          // 模拟加载通讯录好友
+          setTimeout(() => {
+            alert("找到3位通讯录中的好友已在使用社交圈");
+            window.location.href = "../discover/contact-friends.html";
+          }, 1000);
+        }
+      }
+
+      function showNearby() {
+        // 模拟请求位置权限
+        if (confirm('允许"社交圈"访问您的位置以查找附近的人？')) {
+          alert("已获取位置权限");
+          window.location.href = "../discover/nearby.html";
+        }
+      }
+
+      function scanQRCode() {
+        // 模拟相机权限
+        if (confirm('允许"社交圈"访问您的相机以扫描二维码？')) {
+          alert("请对准二维码进行扫描");
+          // 模拟扫描成功
+          setTimeout(() => {
+            alert("扫描成功");
+            window.location.href = "../profile/user-view.html?id=user123";
+          }, 1500);
+        }
+      }
+
+      function inviteContacts() {
+        if (confirm("邀请您的通讯录好友加入社交圈？")) {
+          // 模拟分享邀请链接
+          alert("已生成邀请链接，请选择分享方式");
+
+          const shareOptions = ["短信", "微信", "邮件", "复制链接"];
+          const option = prompt(
+            "选择分享方式：\n1. 短信\n2. 微信\n3. 邮件\n4. 复制链接"
+          );
+
+          if (option && option >= 1 && option <= 4) {
+            alert("邀请已发送");
+          }
+        }
+      }
+
+      function shareQRCode() {
+        alert("您的个人二维码已生成，可分享给好友添加");
+        // 模拟分享二维码
+        const shareOptions = ["保存图片", "微信", "朋友圈", "微博"];
+        const option = prompt(
+          "选择分享方式：\n1. 保存图片\n2. 微信\n3. 朋友圈\n4. 微博"
+        );
+
+        if (option && option >= 1 && option <= 4) {
+          if (option == 1) {
+            alert("二维码已保存到相册");
+          } else {
+            alert("二维码已分享");
+          }
+        }
+      }
+
+      function manageFollowing() {
+        window.location.href = "../profile/manage-following.html";
+      }
+
+      function viewAll(type) {
+        if (type === "followers") {
+          window.location.href = "../profile/followers-list.html";
+        } else if (type === "following") {
+          window.location.href = "../profile/following-list.html";
+        }
+      }
+
+      function discoverUsers() {
+        window.location.href = "../discover/explore.html";
+      }
+
+      function createPost() {
+        window.location.href = "../feed/create-post.html";
+      }
+
+      function openSettings() {
+        window.location.href = "../settings/privacy.html";
+      }
+    </script>
+  </body>
+</html>

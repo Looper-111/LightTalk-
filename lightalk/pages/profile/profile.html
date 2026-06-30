@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>我的资料 - 轻语</title>
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+    <style>
+      .profile-container {
+        padding-bottom: 70px;
+      }
+
+      .profile-header {
+        background-color: white;
+        padding: 30px 20px;
+        text-align: center;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        border-radius: 0 0 15px 15px;
+      }
+
+      .profile-avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        margin-bottom: 15px;
+        border: 3px solid white;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        object-fit: cover;
+      }
+
+      .profile-name {
+        font-size: 22px;
+        font-weight: bold;
+        margin-bottom: 5px;
+      }
+
+      .profile-bio {
+        color: #777;
+        margin-bottom: 20px;
+        padding: 0 15px;
+        line-height: 1.4;
+      }
+
+      .profile-stats {
+        display: flex;
+        justify-content: space-around;
+        padding: 15px 0;
+        border-top: 1px solid #f0f0f0;
+        margin-top: 15px;
+      }
+
+      .stat-item {
+        text-align: center;
+        cursor: pointer;
+      }
+
+      .stat-value {
+        font-size: 18px;
+        font-weight: bold;
+      }
+
+      .stat-label {
+        font-size: 14px;
+        color: #777;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 5px;
+      }
+
+      .section-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 20px 0 15px;
+        padding-left: 10px;
+        border-left: 4px solid #2575fc;
+      }
+
+      .post-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+      }
+
+      .post-thumbnail {
+        width: 100%;
+        padding-bottom: 100%;
+        background-size: cover;
+        background-position: center;
+        border-radius: 5px;
+        position: relative;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+
+      .post-thumbnail:hover {
+        transform: scale(0.98);
+      }
+
+      .post-thumbnail-text {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #f0f2f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+        font-size: 12px;
+        color: #555;
+      }
+
+      .tab-navigation {
+        display: flex;
+        justify-content: space-around;
+        background-color: white;
+        padding: 12px 0;
+        margin-bottom: 15px;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      }
+
+      .tab {
+        padding: 8px 16px;
+        cursor: pointer;
+        font-weight: 500;
+        position: relative;
+      }
+
+      .tab.active {
+        color: #2575fc;
+      }
+
+      .tab.active::after {
+        content: "";
+        position: absolute;
+        bottom: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 40px;
+        height: 3px;
+        background-color: #2575fc;
+        border-radius: 10px;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #888;
+        background-color: white;
+        border-radius: 10px;
+        margin-top: 10px;
+      }
+
+      .empty-state-icon {
+        font-size: 48px;
+        margin-bottom: 10px;
+        opacity: 0.5;
+      }
+
+      .empty-state-text {
+        font-size: 16px;
+        margin-bottom: 15px;
+      }
+
+      .empty-state-subtext {
+        font-size: 14px;
+        color: #aaa;
+      }
+
+      .achievement-section {
+        background-color: white;
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 20px;
+      }
+
+      .achievement-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 15px;
+      }
+
+      .achievements-list {
+        display: flex;
+        overflow-x: auto;
+        padding-bottom: 10px;
+        gap: 15px;
+      }
+
+      .achievement-item {
+        min-width: 80px;
+        text-align: center;
+      }
+
+      .achievement-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background-color: #f0f2f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+        font-size: 24px;
+      }
+
+      .achievement-name {
+        font-size: 12px;
+        color: #555;
+      }
+
+      .loading-spinner {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid rgba(0, 0, 0, 0.1);
+        border-radius: 50%;
+        border-top-color: #2575fc;
+        animation: spin 1s ease-in-out infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <h1 class="header-title">个人主页</h1>
+      <a href="../settings/settings.html">⚙️</a>
+    </header>
+
+    <div class="container profile-container">
+      <div class="profile-header">
+        <img
+          id="profileAvatar"
+          src="../../assets/img/默认头像.png"
+          alt="头像"
+          class="profile-avatar"
+          onerror="this.src='../../assets/img/默认头像.png'"
+        />
+        <h1 id="profileName" class="profile-name">加载中...</h1>
+        <p id="profileBio" class="profile-bio"></p>
+
+        <div class="profile-stats">
+          <div
+            class="stat-item"
+            onclick="window.location.href='post-list.html'"
+          >
+            <div id="postsCount" class="stat-value">0</div>
+            <div class="stat-label">动态</div>
+          </div>
+          <div class="stat-item" onclick="showFollowers()">
+            <div id="followersCount" class="stat-value">0</div>
+            <div class="stat-label">粉丝</div>
+          </div>
+          <div class="stat-item" onclick="showFollowing()">
+            <div id="followingCount" class="stat-value">0</div>
+            <div class="stat-label">关注</div>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button
+            class="btn btn-primary"
+            onclick="window.location.href='edit-profile.html'"
+          >
+            编辑资料
+          </button>
+          <button class="btn btn-secondary" onclick="showActivityHistory()">
+            动态管理
+          </button>
+          <!-- 新增跳转到联系人页面的按钮 -->
+          <button
+            class="btn btn-secondary"
+            onclick="window.location.href='contacts.html'"
+          >
+            查看联系人
+          </button>
+        </div>
+      </div>
+
+      <div class="tab-navigation">
+        <div class="tab active" onclick="switchTab(this, 'posts')">动态</div>
+        <div class="tab" onclick="switchTab(this, 'media')">媒体</div>
+        <div class="tab" onclick="switchTab(this, 'likes')">喜欢</div>
+      </div>
+
+      <div id="tabContent">
+        <div id="userPosts" class="tab-pane active">
+          <div class="loading-spinner">
+            <div class="spinner"></div>
+          </div>
+        </div>
+
+        <div id="userMedia" class="tab-pane" style="display: none">
+          <input
+            type="file"
+            id="mediaUpload"
+            class="upload-input"
+            accept="image/*"
+            style="display: none"
+          />
+          <div class="post-grid" id="mediaGrid">
+            <div class="upload-placeholder" onclick="triggerFileUpload()">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="48"
+                height="48"
+                fill="currentColor"
+                class="bi bi-plus-lg"
+                viewBox="0 0 16 16"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2Z"
+                />
+              </svg>
+              <div class="upload-placeholder-text">点击上传照片</div>
+            </div>
+          </div>
+        </div>
+        <div id="userLikes" class="tab-pane" style="display: none">
+          <div class="loading-message">加载中...</div>
+        </div>
+      </div>
+
+      <div class="achievement-section">
+        <div class="achievement-title">成就徽章</div>
+        <div class="achievements-list">
+          <div class="achievement-item">
+            <div class="achievement-icon">🔥</div>
+            <div class="achievement-name">7天连续签到</div>
+          </div>
+          <div class="achievement-item">
+            <div class="achievement-icon">📝</div>
+            <div class="achievement-name">原创作者</div>
+          </div>
+          <div class="achievement-item">
+            <div class="achievement-icon">👑</div>
+            <div class="achievement-name">人气之星</div>
+          </div>
+          <div class="achievement-item">
+            <div class="achievement-icon">🎯</div>
+            <div class="achievement-name">精准答主</div>
+          </div>
+          <div class="achievement-item">
+            <div class="achievement-icon">🌟</div>
+            <div class="achievement-name">新晋会员</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="navbar">
+      <ul class="nav-list">
+        <li class="nav-item" onclick="window.location.href='../feed/feed.html'">
+          <div class="nav-icon">
+            <img
+              src="../../assets/img/动态底栏.png"
+              alt="动态"
+              style="width: 30px; height: 30px"
+            />
+          </div>
+          <div class="nav-text">动态</div>
+        </li>
+        <li
+          class="nav-item"
+          onclick="window.location.href='../chat/chat-list.html'"
+        >
+          <div class="nav-icon">
+            <img
+              src="../../assets/img/聊天底栏.png"
+              alt="聊天"
+              style="width: 30px; height: 30px"
+            />
+          </div>
+          <div class="nav-text">聊天</div>
+        </li>
+        <li
+          class="nav-item"
+          onclick="window.location.href='../discover/trending.html'"
+        >
+          <div class="nav-icon">
+            <img
+              src="../../assets/img/搜索底栏.png"
+              alt="搜素"
+              style="width: 30px; height: 30px"
+            />
+          </div>
+          <div class="nav-text">发现</div>
+        </li>
+        <li class="nav-item active">
+          <div class="nav-icon">
+            <img
+              src="../../assets/img/个人底栏.png"
+              alt="个人"
+              style="width: 30px; height: 30px"
+            />
+          </div>
+          <div class="nav-text">我的</div>
+        </li>
+      </ul>
+    </nav>
+
+    <script src="../../assets/js/storage.js"></script>
+    <script>
+      let currentUserId;
+      let activeTab = "posts";
+
+      document.addEventListener("DOMContentLoaded", function () {
+        // 获取当前用户ID
+        currentUserId = AppStorage.session.get();
+        if (!currentUserId) {
+          window.location.href = "../auth/login.html";
+          return;
+        }
+
+        // 加载用户信息
+        loadUserProfile(currentUserId);
+
+        // 加载用户动态
+        loadUserPosts(currentUserId);
+      });
+
+      function loadUserProfile(userId) {
+        const user = AppStorage.users.getById(userId);
+        if (!user) return;
+
+        document.getElementById("profileAvatar").src =
+          user.avatar || "../../assets/img/默认头像.png";
+        document.getElementById("profileName").textContent = user.displayName;
+        document.getElementById("profileBio").textContent =
+          user.bio || "这个人很懒，什么都没留下";
+
+        // 获取关注和粉丝数
+        document.getElementById("followersCount").textContent = user.followers
+          ? user.followers.length
+          : 0;
+        document.getElementById("followingCount").textContent = user.following
+          ? user.following.length
+          : 0;
+      }
+
+      function loadUserPosts(userId) {
+        const postsContainer = document.getElementById("userPosts");
+        const posts = AppStorage.posts.getByUserId(userId);
+
+        // 更新动态数量
+        document.getElementById("postsCount").textContent = posts.length;
+
+        if (posts.length === 0) {
+          postsContainer.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📝</div>
+            <div class="empty-state-text">还没有发布动态</div>
+            <div class="empty-state-subtext">分享你的第一条动态吧！</div>
+            <button class="btn btn-primary mt-20" onclick="window.location.href='../feed/post.html'">发布动态</button>
+          </div>
+        `;
+          return;
+        }
+
+        // 创建动态列表视图
+        let postsHTML = "";
+
+        posts.forEach((post) => {
+          const postDate = new Date(post.createdAt).toLocaleDateString();
+          const likesCount = post.likes.length;
+          const commentsCount = post.comments.length;
+          const isLiked = post.likes.includes(currentUserId);
+          const likeIconClass = isLiked ? "like-icon liked" : "like-icon";
+
+          let postImageHTML = "";
+          if (post.images && post.images.length > 0) {
+            postImageHTML = `<img src="${post.images[0]}" alt="Post image" class="post-image">`;
+          }
+
+          postsHTML += `
+          <div class="card post" data-post-id="${post.id}">
+            <div class="post-header">
+              <img src="${document.getElementById("profileAvatar").src}" alt="${
+            document.getElementById("profileName").textContent
+          }" class="avatar">
+              <div class="post-user-info">
+                <div class="post-username">${
+                  document.getElementById("profileName").textContent
+                }</div>
+                <div class="post-time">${postDate}</div>
+              </div>
+              <div class="post-actions-menu" onclick="showPostOptions('${
+                post.id
+              }')">⋮</div>
+            </div>
+            
+            <div class="post-content" onclick="viewPostDetail('${post.id}')">
+              <p>${post.content}</p>
+            </div>
+            
+            ${postImageHTML}
+            
+            <div class="post-actions">
+              <button class="action-btn" onclick="toggleLike('${post.id}')">
+                <span class="${likeIconClass}">❤️</span> <span>${likesCount}</span>
+              </button>
+              <button class="action-btn">
+                💬 <span>${commentsCount}</span>
+              </button>
+              <button class="action-btn" onclick="sharePost('${post.id}')">
+                🔗 分享
+              </button>
+            </div>
+          </div>
+        `;
+        });
+
+        postsContainer.innerHTML = postsHTML;
+      }
+
+      function toggleLike(postId) {
+        const post = AppStorage.posts.getById(postId);
+        const index = post.likes.indexOf(currentUserId);
+
+        if (index === -1) {
+          // 未点赞，执行点赞操作
+          post.likes.push(currentUserId);
+        } else {
+          // 已点赞，执行取消点赞操作
+          post.likes.splice(index, 1);
+        }
+
+        // 更新帖子数据
+        AppStorage.posts.update(postId, post);
+        // 重新加载动态列表，更新点赞状态和数量
+        loadUserPosts(currentUserId);
+      }
+
+      function loadUserMedia(userId) {
+        const mediaContainer = document.getElementById("userMedia");
+        const posts = AppStorage.posts.getByUserId(userId);
+
+        // 筛选有图片的帖子
+        const mediaPosts = posts.filter(
+          (post) => post.images && post.images.length > 0
+        );
+
+        if (mediaPosts.length === 0) {
+          mediaContainer.innerHTML = `
+          <div class="upload-hint" onclick="uploadImage()">
+            <div class="empty-state-icon">🖼️</div>
+            <div class="empty-state-text">还没有图片内容</div>
+            <div class="empty-state-subtext">点击上传一张图片分享给大家吧！</div>
+          </div>
+        `;
+          return;
+        }
+
+        // 创建媒体网格视图
+        let mediaHTML = '<div class="post-grid">';
+
+        mediaPosts.forEach((post) => {
+          mediaHTML += `
+          <div class="post-thumbnail" 
+               style="background-image: url('${post.images[0]}');">
+            <button class="delete-btn" onclick="deleteImage('${post.id}')">×</button>
+            <div onclick="viewPostDetail('${post.id}')"></div>
+          </div>
+        `;
+        });
+
+        mediaHTML += `
+        <div class="post-thumbnail upload-hint" onclick="uploadImage()">
+          <div class="empty-state-icon">+</div>
+          <div class="empty-state-text">上传图片</div>
+        </div>
+      `;
+
+        mediaHTML += "</div>";
+        mediaContainer.innerHTML = mediaHTML;
+      }
+
+      async function uploadImage() {
+        try {
+          // 使用 File System Access API 选择文件
+          const [fileHandle] = await window.showOpenFilePicker({
+            types: [
+              {
+                description: "Images",
+                accept: {
+                  "image/*": [".png", ".jpg", ".jpeg", ".gif"],
+                },
+              },
+            ],
+          });
+          const file = await fileHandle.getFile();
+          const reader = new FileReader();
+
+          reader.onload = async function (e) {
+            const newPost = {
+              id: Date.now().toString(),
+              userId: currentUserId,
+              content: "",
+              images: [e.target.result],
+              likes: [],
+              comments: [],
+              createdAt: new Date().toISOString(),
+            };
+
+            // 保存新帖子
+            AppStorage.posts.add(newPost);
+            // 重新加载媒体内容
+            loadUserMedia(currentUserId);
+          };
+
+          reader.onerror = function (error) {
+            console.error("文件读取失败:", error);
+            alert("文件读取失败，请选择其他文件。");
+          };
+
+          reader.readAsDataURL(file);
+        } catch (error) {
+          console.error("文件选择失败:", error);
+          alert("文件选择失败，请稍后重试。");
+        }
+      }
+
+      function deleteImage(postId) {
+        if (confirm("确定要删除这张图片吗？此操作不可撤销。")) {
+          // 删除帖子
+          AppStorage.posts.delete(postId);
+          // 重新加载媒体内容
+          loadUserMedia(currentUserId);
+        }
+      }
+
+      function loadUserLikes(userId) {
+        const likesContainer = document.getElementById("userLikes");
+        const allPosts = AppStorage.posts.getAll();
+
+        // 筛选用户点赞的帖子
+        const likedPosts = allPosts.filter((post) =>
+          post.likes.includes(userId)
+        );
+
+        if (likedPosts.length === 0) {
+          likesContainer.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">❤️</div>
+            <div class="empty-state-text">还没有点赞内容</div>
+            <div class="empty-state-subtext">浏览动态并点赞你喜欢的内容</div>
+          </div>
+        `;
+          return;
+        }
+
+        // 创建点赞内容列表
+        let likesHTML = "";
+
+        likedPosts.forEach((post) => {
+          const user = AppStorage.users.getById(post.userId);
+          if (!user) return;
+
+          const postDate = new Date(post.createdAt).toLocaleDateString();
+
+          let postImageHTML = "";
+          if (post.images && post.images.length > 0) {
+            postImageHTML = `<img src="${post.images[0]}" alt="Post image" class="post-image">`;
+          }
+
+          likesHTML += `
+          <div class="card post" data-post-id="${post.id}">
+            <div class="post-header">
+              <img src="${user.avatar}" alt="${user.displayName}" class="avatar" onclick="viewProfile('${user.id}')">
+              <div class="post-user-info">
+                <div class="post-username" onclick="viewProfile('${user.id}')">${user.displayName}</div>
+                <div class="post-time">${postDate}</div>
+              </div>
+            </div>
+            
+            <div class="post-content" onclick="viewPostDetail('${post.id}')">
+              <p>${post.content}</p>
+            </div>
+            
+            ${postImageHTML}
+            
+            <div class="post-actions">
+              <button class="action-btn liked">
+                ❤️ <span>${post.likes.length}</span>
+              </button>
+              <button class="action-btn">
+                💬 <span>${post.comments.length}</span>
+              </button>
+              <button class="action-btn" onclick="sharePost('${post.id}')">
+                🔗 分享
+              </button>
+            </div>
+          </div>
+        `;
+        });
+
+        likesContainer.innerHTML = likesHTML;
+      }
+
+      function switchTab(tabElement, tabName) {
+        // 更新标签状态
+        document.querySelectorAll(".tab").forEach((tab) => {
+          tab.classList.remove("active");
+        });
+        tabElement.classList.add("active");
+
+        // 隐藏所有内容面板
+        document.querySelectorAll(".tab-pane").forEach((pane) => {
+          pane.style.display = "none";
+        });
+
+        // 显示选中的内容面板
+        activeTab = tabName;
+
+        if (tabName === "posts") {
+          document.getElementById("userPosts").style.display = "block";
+        } else if (tabName === "media") {
+          document.getElementById("userMedia").style.display = "block";
+          loadUserMedia(currentUserId);
+        } else if (tabName === "likes") {
+          document.getElementById("userLikes").style.display = "block";
+          loadUserLikes(currentUserId);
+        }
+      }
+
+      function viewPostDetail(postId) {
+        window.location.href = `../feed/post-detail.html?id=${postId}`;
+      }
+
+      function viewProfile(userId) {
+        window.location.href = `user-view.html?id=${userId}`;
+      }
+
+      function sharePost(postId) {
+        // 模拟分享功能
+        const shareOptions = ["微信", "朋友圈", "微博", "复制链接"];
+        const option = prompt(
+          "选择分享方式：\n1. 微信\n2. 朋友圈\n3. 微博\n4. 复制链接"
+        );
+
+        if (option && option >= 1 && option <= 4) {
+          alert(`已分享到${shareOptions[option - 1]}！`);
+        }
+      }
+
+      function showPostOptions(postId) {
+        const options = ["编辑", "删除", "设为私密", "置顶"];
+        const option = prompt(
+          "请选择操作：\n1. 编辑\n2. 删除\n3. 设为私密\n4. 置顶"
+        );
+
+        if (option === "1") {
+          window.location.href = `../misc/post-manager.html?id=${postId}&action=edit`;
+        } else if (option === "2") {
+          if (confirm("确定要删除这条动态吗？此操作不可撤销。")) {
+            AppStorage.posts.delete(postId);
+            loadUserPosts(currentUserId);
+          }
+        } else if (option === "3") {
+          alert("设为私密成功！只有你能看到这条动态。");
+        } else if (option === "4") {
+          alert("动态已置顶！");
+        }
+      }
+
+      function showFollowers() {
+        const user = AppStorage.users.getById(currentUserId);
+        if (!user || !user.followers || user.followers.length === 0) {
+          alert("暂无粉丝");
+          return;
+        }
+
+        window.location.href = "followers.html";
+      }
+
+      function showFollowing() {
+        const user = AppStorage.users.getById(currentUserId);
+        if (!user || !user.following || user.following.length === 0) {
+          alert("暂无关注");
+          return;
+        }
+
+        window.location.href = "following.html";
+      }
+
+      function showActivityHistory() {
+        window.location.href = "../misc/post-manager.html";
+      }
+
+      function showUserPosts() {
+        window.location.href = "post-list.html";
+      }
+    </script>
+  </body>
+</html>
+post-actions-menu

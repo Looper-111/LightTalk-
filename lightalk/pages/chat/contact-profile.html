@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>联系人资料 - 轻语</title>
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+    <style>
+      .profile-container {
+        padding-bottom: 30px;
+      }
+
+      .profile-header {
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        padding: 40px 20px 30px;
+        text-align: center;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        color: white;
+        position: relative;
+        border-radius: 0 0 15px 15px;
+      }
+
+      .profile-avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        margin-bottom: 15px;
+        border: 4px solid rgba(255, 255, 255, 0.8);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        object-fit: cover;
+      }
+
+      .profile-name {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 5px;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .profile-username {
+        font-size: 14px;
+        margin-bottom: 15px;
+        opacity: 0.9;
+      }
+
+      .profile-bio {
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 20px;
+        max-width: 80%;
+        margin-left: auto;
+        margin-right: auto;
+        line-height: 1.4;
+      }
+
+      .action-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 15px;
+      }
+
+      .action-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        background-color: rgba(255, 255, 255, 0.2);
+        border: none;
+        border-radius: 50%;
+        width: 60px;
+        height: 60px;
+        justify-content: center;
+        color: white;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .action-btn:hover {
+        background-color: rgba(255, 255, 255, 0.3);
+        transform: scale(1.05);
+      }
+
+      .action-icon {
+        font-size: 24px;
+        margin-bottom: 5px;
+      }
+
+      .action-label {
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .info-section {
+        background-color: white;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      }
+
+      .section-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #444;
+      }
+
+      .info-item {
+        display: flex;
+        margin-bottom: 12px;
+        align-items: center;
+      }
+
+      .info-icon {
+        width: 40px;
+        text-align: center;
+        font-size: 18px;
+        color: #6a11cb;
+      }
+
+      .info-content {
+        flex: 1;
+        color: #333;
+      }
+
+      .recent-activity {
+        display: flex;
+        overflow-x: auto;
+        gap: 10px;
+        padding: 5px 0 15px;
+        scrollbar-width: none;
+      }
+
+      .recent-activity::-webkit-scrollbar {
+        display: none;
+      }
+
+      .activity-item {
+        min-width: 120px;
+        max-width: 120px;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .activity-image {
+        height: 120px;
+        width: 100%;
+        object-fit: cover;
+        background-color: #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #777;
+        font-size: 12px;
+        text-align: center;
+        padding: 10px;
+      }
+
+      .activity-text {
+        font-size: 12px;
+        color: #555;
+        padding: 8px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        background-color: white;
+      }
+
+      .mutuals-section {
+        display: flex;
+        align-items: center;
+        margin-top: 10px;
+      }
+
+      .mutual-avatars {
+        display: flex;
+      }
+
+      .mutual-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 2px solid white;
+        margin-right: -10px;
+        object-fit: cover;
+      }
+
+      .mutual-text {
+        font-size: 14px;
+        color: #666;
+        margin-left: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <button class="btn" onclick="history.back()">返回</button>
+      <h1 class="header-title">联系人资料</h1>
+      <button class="btn" id="menuBtn">⋮</button>
+    </header>
+
+    <div class="container profile-container">
+      <div class="profile-header">
+        <img
+          id="profileAvatar"
+          src="../../assets/img/默认头像.png"
+          alt="头像"
+          class="profile-avatar"
+          onerror="this.src='../../assets/img/默认头像.png'"
+        />
+        <h1 id="profileName" class="profile-name">加载中...</h1>
+        <div id="profileUsername" class="profile-username">@username</div>
+        <p id="profileBio" class="profile-bio"></p>
+
+        <div class="action-buttons">
+          <button class="action-btn" onclick="startChat()">
+            <div class="action-icon">💬</div>
+            <div class="action-label">聊天</div>
+          </button>
+          <button class="action-btn" id="followBtn">
+            <div class="action-icon" id="followIcon">➕</div>
+            <div class="action-label" id="followLabel">关注</div>
+          </button>
+          <button class="action-btn" onclick="blockUser()">
+            <div class="action-icon">🚫</div>
+            <div class="action-label">拉黑</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <h2 class="section-title">个人信息</h2>
+
+        <div class="info-item">
+          <div class="info-icon">📍</div>
+          <div class="info-content" id="userLocation">暂未设置</div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-icon">🎂</div>
+          <div class="info-content" id="userJoinDate">加入时间</div>
+        </div>
+
+        <div class="mutuals-section">
+          <div class="mutual-avatars" id="mutualAvatars">
+            <!-- 共同好友头像将通过JavaScript动态添加 -->
+          </div>
+          <div class="mutual-text" id="mutualText">你们没有共同好友</div>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <h2 class="section-title">最近动态</h2>
+        <div class="recent-activity" id="recentActivity">
+          <div class="loading-message">加载中...</div>
+        </div>
+      </div>
+    </div>
+
+    <script src="../../assets/js/storage.js"></script>
+    <script>
+      let contactId;
+      let currentUserId;
+
+      document.addEventListener("DOMContentLoaded", function () {
+        // 获取当前用户ID
+        currentUserId = AppStorage.session.get();
+        if (!currentUserId) {
+          window.location.href = "../auth/login.html";
+          return;
+        }
+
+        // 获取联系人ID
+        const urlParams = new URLSearchParams(window.location.search);
+        contactId = urlParams.get("id");
+
+        if (!contactId) {
+          alert("找不到联系人");
+          history.back();
+          return;
+        }
+
+        // 加载联系人信息
+        loadContactProfile(contactId);
+
+        // 加载联系人动态
+        loadContactPosts(contactId);
+
+        // 加载共同好友
+        loadMutualFriends(currentUserId, contactId);
+
+        // 设置关注按钮状态
+        updateFollowButtonState();
+
+        // 添加关注/取消关注事件
+        document
+          .getElementById("followBtn")
+          .addEventListener("click", toggleFollow);
+
+        // 添加菜单按钮事件
+        document
+          .getElementById("menuBtn")
+          .addEventListener("click", showProfileOptions);
+      });
+
+      function loadContactProfile(userId) {
+        const user = AppStorage.users.getById(userId);
+        if (!user) {
+          alert("用户不存在");
+          history.back();
+          return;
+        }
+
+        document.getElementById("profileAvatar").src = user.avatar;
+        document.getElementById("profileName").textContent = user.displayName;
+        document.getElementById("profileUsername").textContent =
+          "@" + user.username;
+        document.getElementById("profileBio").textContent =
+          user.bio || "这个人很懒，什么都没留下";
+
+        // 设置位置信息
+        if (user.location) {
+          document.getElementById("userLocation").textContent = user.location;
+        }
+
+        // 设置加入时间
+        const joinDate = user.createdAt
+          ? new Date(user.createdAt).toLocaleDateString()
+          : "未知";
+        document.getElementById(
+          "userJoinDate"
+        ).textContent = `加入于 ${joinDate}`;
+
+        // 更新页面标题
+        document.title = `${user.displayName} - 社交圈`;
+      }
+
+      function loadContactPosts(userId) {
+        const activityContainer = document.getElementById("recentActivity");
+        const posts = AppStorage.posts.getByUserId(userId);
+
+        if (posts.length === 0) {
+          activityContainer.innerHTML =
+            '<div class="empty-state">暂无动态</div>';
+          return;
+        }
+
+        // 只显示最近的5条动态
+        const recentPosts = posts
+          .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+          .slice(0, 5);
+
+        let postsHTML = "";
+
+        recentPosts.forEach((post) => {
+          const hasImage = post.images && post.images.length > 0;
+
+          postsHTML += `
+          <div class="activity-item" onclick="viewPostDetail('${post.id}')">
+            ${
+              hasImage
+                ? `<img src="${post.images[0]}" alt="动态图片" class="activity-image">`
+                : `<div class="activity-image">${post.content.substring(
+                    0,
+                    30
+                  )}${post.content.length > 30 ? "..." : ""}</div>`
+            }
+            <div class="activity-text">${new Date(
+              post.createdAt
+            ).toLocaleDateString()}</div>
+          </div>
+        `;
+        });
+
+        activityContainer.innerHTML = postsHTML;
+      }
+
+      function loadMutualFriends(userId1, userId2) {
+        const user1 = AppStorage.users.getById(userId1);
+        const user2 = AppStorage.users.getById(userId2);
+
+        if (!user1 || !user2 || !user1.following || !user2.following) {
+          return;
+        }
+
+        // 查找共同关注的用户
+        const mutuals = user1.following.filter((id) =>
+          user2.following.includes(id)
+        );
+
+        if (mutuals.length === 0) {
+          return;
+        }
+
+        // 显示共同好友
+        const mutualAvatarsContainer = document.getElementById("mutualAvatars");
+        const mutualTextElement = document.getElementById("mutualText");
+
+        let avatarsHTML = "";
+        const maxAvatars = Math.min(mutuals.length, 3); // 最多显示3个头像
+
+        for (let i = 0; i < maxAvatars; i++) {
+          const mutual = AppStorage.users.getById(mutuals[i]);
+          if (mutual) {
+            avatarsHTML += `
+            <img src="${mutual.avatar}" alt="${mutual.displayName}" class="mutual-avatar" 
+                 onclick="event.stopPropagation(); viewProfile('${mutual.id}')">
+          `;
+          }
+        }
+
+        mutualAvatarsContainer.innerHTML = avatarsHTML;
+        mutualTextElement.textContent = `${mutuals.length}个共同好友`;
+      }
+
+      function updateFollowButtonState() {
+        const currentUser = AppStorage.users.getById(currentUserId);
+        const followIcon = document.getElementById("followIcon");
+        const followLabel = document.getElementById("followLabel");
+
+        if (
+          currentUser &&
+          currentUser.following &&
+          currentUser.following.includes(contactId)
+        ) {
+          // 已关注
+          followIcon.textContent = "✓";
+          followLabel.textContent = "已关注";
+          document.getElementById("followBtn").classList.add("following");
+        } else {
+          // 未关注
+          followIcon.textContent = "➕";
+          followLabel.textContent = "关注";
+          document.getElementById("followBtn").classList.remove("following");
+        }
+      }
+
+      function toggleFollow() {
+        const currentUser = AppStorage.users.getById(currentUserId);
+        const contactUser = AppStorage.users.getById(contactId);
+
+        if (!currentUser || !contactUser) {
+          alert("操作失败，请稍后重试");
+          return;
+        }
+
+        // 初始化关注列表（如果不存在）
+        if (!currentUser.following) currentUser.following = [];
+        if (!contactUser.followers) contactUser.followers = [];
+
+        const isFollowing = currentUser.following.includes(contactId);
+
+        if (isFollowing) {
+          // 取消关注
+          currentUser.following = currentUser.following.filter(
+            (id) => id !== contactId
+          );
+          contactUser.followers = contactUser.followers.filter(
+            (id) => id !== currentUserId
+          );
+        } else {
+          // 添加关注
+          currentUser.following.push(contactId);
+          contactUser.followers.push(currentUserId);
+        }
+
+        // 更新用户数据
+        AppStorage.users.update(currentUserId, {
+          following: currentUser.following,
+        });
+        AppStorage.users.update(contactId, {
+          followers: contactUser.followers,
+        });
+
+        // 更新按钮状态
+        updateFollowButtonState();
+      }
+
+      function startChat() {
+        window.location.href = `chat.html?id=${contactId}`;
+      }
+
+      function blockUser() {
+        if (confirm("确定要屏蔽该用户吗？屏蔽后将不再看到对方的内容。")) {
+          const currentUser = AppStorage.users.getById(currentUserId);
+
+          if (!currentUser.blocked) currentUser.blocked = [];
+
+          // 添加到屏蔽列表
+          if (!currentUser.blocked.includes(contactId)) {
+            currentUser.blocked.push(contactId);
+
+            // 同时取消关注
+            if (
+              currentUser.following &&
+              currentUser.following.includes(contactId)
+            ) {
+              currentUser.following = currentUser.following.filter(
+                (id) => id !== contactId
+              );
+            }
+
+            // 更新用户数据
+            AppStorage.users.update(currentUserId, {
+              blocked: currentUser.blocked,
+              following: currentUser.following,
+            });
+
+            alert("已屏蔽该用户");
+            history.back();
+          }
+        }
+      }
+
+      function showProfileOptions() {
+        const options = ["举报用户", "分享资料", "复制ID"];
+        const option = prompt(
+          "选择操作：\n1. 举报用户\n2. 分享资料\n3. 复制ID"
+        );
+
+        if (option === "1") {
+          reportUser();
+        } else if (option === "2") {
+          shareProfile();
+        } else if (option === "3") {
+          navigator.clipboard
+            .writeText(contactId)
+            .then(() => alert("已复制用户ID"))
+            .catch(() => alert("复制失败"));
+        }
+      }
+
+      function reportUser() {
+        const reasons = [
+          "垃圾内容",
+          "侵犯隐私",
+          "不当行为",
+          "冒充他人",
+          "其他原因",
+        ];
+        const reason = prompt(
+          "请选择举报理由：\n1. 垃圾内容\n2. 侵犯隐私\n3. 不当行为\n4. 冒充他人\n5. 其他原因"
+        );
+
+        if (reason && reason >= 1 && reason <= 5) {
+          alert(`举报成功，我们将尽快处理`);
+        }
+      }
+
+      function shareProfile() {
+        const shareOptions = ["微信", "朋友圈", "微博", "复制链接"];
+        const option = prompt(
+          "选择分享方式：\n1. 微信\n2. 朋友圈\n3. 微博\n4. 复制链接"
+        );
+
+        if (option && option >= 1 && option <= 4) {
+          alert(`已分享到${shareOptions[option - 1]}！`);
+        }
+      }
+
+      function viewPostDetail(postId) {
+        window.location.href = `../feed/post-detail.html?id=${postId}`;
+      }
+
+      function viewProfile(userId) {
+        window.location.href = `../profile/user-view.html?id=${userId}`;
+      }
+    </script>
+  </body>
+</html>

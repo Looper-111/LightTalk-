@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>发起新聊天 - 轻语</title>
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+    <style>
+      :root {
+        --lightalk-primary: #88c9ff;
+        --lightalk-secondary: #b388ff;
+        --lightalk-mist: rgba(255,255,255,0.7);
+        --lightalk-text-light: #f8f9fa;
+      }
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        background: linear-gradient(160deg, var(--lightalk-primary), var(--lightalk-secondary));
+        color: var(--lightalk-text-light);
+        overflow-x: hidden;
+      }
+      .bubbles {
+        position: fixed;
+        width: 100vw;
+        height: 100vh;
+        z-index: 1;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+      }
+      .bubble {
+        position: absolute;
+        bottom: -100px;
+        background: var(--lightalk-mist);
+        border-radius: 50%;
+        opacity: 0.5;
+        animation: float 15s infinite ease-in;
+      }
+      .bubble:nth-child(1) { width: 40px; height: 40px; left: 10%; animation-duration: 16s; }
+      .bubble:nth-child(2) { width: 20px; height: 20px; left: 20%; animation-duration: 10s; animation-delay: 1s; }
+      .bubble:nth-child(3) { width: 50px; height: 50px; left: 35%; animation-duration: 17s; animation-delay: 2s; }
+      .bubble:nth-child(4) { width: 80px; height: 80px; left: 50%; animation-duration: 22s; animation-delay: 0s; }
+      .bubble:nth-child(5) { width: 35px; height: 35px; left: 55%; animation-duration: 14s; animation-delay: 1s; }
+      .bubble:nth-child(6) { width: 45px; height: 45px; left: 65%; animation-duration: 16s; animation-delay: 3s; }
+      .bubble:nth-child(7) { width: 25px; height: 25px; left: 75%; animation-duration: 18s; animation-delay: 2s; }
+      .bubble:nth-child(8) { width: 80px; height: 80px; left: 80%; animation-duration: 20s; animation-delay: 1s; }
+      .bubble:nth-child(9) { width: 30px; height: 30px; left: 5%; animation-duration: 13s; animation-delay: 2s; }
+      .bubble:nth-child(10) { width: 60px; height: 60px; left: 18%; animation-duration: 19s; animation-delay: 3s; }
+      .bubble:nth-child(11) { width: 22px; height: 22px; left: 28%; animation-duration: 12s; animation-delay: 1.5s; }
+      .bubble:nth-child(12) { width: 55px; height: 55px; left: 38%; animation-duration: 21s; animation-delay: 2.5s; }
+      .bubble:nth-child(13) { width: 38px; height: 38px; left: 44%; animation-duration: 15s; animation-delay: 0.5s; }
+      .bubble:nth-child(14) { width: 26px; height: 26px; left: 60%; animation-duration: 17s; animation-delay: 4s; }
+      .bubble:nth-child(15) { width: 70px; height: 70px; left: 68%; animation-duration: 23s; animation-delay: 2.2s; }
+      .bubble:nth-child(16) { width: 18px; height: 18px; left: 85%; animation-duration: 11s; animation-delay: 1.2s; }
+      .bubble:nth-child(17) { width: 42px; height: 42px; left: 92%; animation-duration: 18s; animation-delay: 3.5s; }
+      .bubble:nth-child(18) { width: 33px; height: 33px; left: 15%; animation-duration: 14s; animation-delay: 2.8s; }
+      .bubble:nth-child(19) { width: 48px; height: 48px; left: 23%; animation-duration: 20s; animation-delay: 1.7s; }
+      .bubble:nth-child(20) { width: 24px; height: 24px; left: 73%; animation-duration: 13s; animation-delay: 3.1s; }
+      .bubble:nth-child(21) { width: 36px; height: 36px; left: 58%; animation-duration: 16s; animation-delay: 2.3s; }
+      .bubble:nth-child(22) { width: 62px; height: 62px; left: 82%; animation-duration: 22s; animation-delay: 1.9s; }
+      .bubble:nth-child(23) { width: 27px; height: 27px; left: 33%; animation-duration: 15s; animation-delay: 0.8s; }
+      .bubble:nth-child(24) { width: 52px; height: 52px; left: 95%; animation-duration: 18s; animation-delay: 2.6s; }
+      @keyframes float {
+        0% { bottom: -100px; transform: translateX(0);}
+        50% { transform: translateX(100px);}
+        100% { bottom: 1080px; transform: translateX(-200px);}
+      }
+      .main-content {
+        position: relative;
+        z-index: 2;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 30px;
+        padding-bottom: 90px;
+      }
+      .new-chat-card {
+        width: 100%;
+        max-width: 420px;
+        margin: 0 auto;
+        background: rgba(255,255,255,0.97);
+        border-radius: 18px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+        backdrop-filter: blur(2px);
+        padding: 0 0 10px 0;
+        margin-bottom: 20px;
+      }
+      .header {
+        background: transparent;
+        box-shadow: none;
+        text-align: center;
+        padding: 24px 0 10px 0;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+      }
+      .header-title {
+        font-size: 1.5rem;
+        color: #333;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin: 0 auto;
+      }
+      .btn {
+        background: transparent;
+        border: none;
+        color: #88c9ff;
+        font-size: 1.1rem;
+        cursor: pointer;
+        border-radius: 50%;
+        padding: 6px 10px;
+        transition: background 0.2s;
+      }
+      .btn:hover {
+        background: rgba(136,201,255,0.08);
+        color: #b388ff;
+      }
+      .new-chat-container {
+        padding: 0 0 0 0;
+      }
+      .search-bar {
+        position: sticky;
+        top: 60px;
+        z-index: 10;
+        background: rgba(255,255,255,0.97);
+        padding: 10px 15px;
+        border-radius: 18px 18px 0 0;
+        box-shadow: 0 2px 8px rgba(136,201,255,0.06);
+      }
+      .search-input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1.5px solid #e0e0e0;
+        border-radius: 20px;
+        background-color: #f8f9fa;
+        font-size: 16px;
+        outline: none;
+        transition: border 0.2s;
+      }
+      .search-input:focus {
+        border: 1.5px solid #88c9ff;
+        background: #fff;
+      }
+      .categories {
+        display: flex;
+        overflow-x: auto;
+        padding: 10px 5px;
+        margin-bottom: 10px;
+      }
+      .category {
+        padding: 8px 16px;
+        background-color: #f8f9fa;
+        border-radius: 20px;
+        margin-right: 10px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        color: #333;
+        transition: background 0.2s, color 0.2s;
+      }
+      .category.active {
+        background: linear-gradient(90deg, #88c9ff 60%, #b388ff 100%);
+        color: #fff;
+      }
+      .section-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin: 20px 0 10px;
+        color: #555;
+        padding-left: 18px;
+      }
+      .user-list {
+        margin-top: 10px;
+        padding: 0 12px;
+      }
+      .user-item {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 12px;
+        margin-bottom: 12px;
+        box-shadow: 0 1px 3px rgba(136,201,255,0.06);
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      .user-item:hover {
+        transform: translateY(-2px) scale(1.02);
+        box-shadow: 0 3px 12px rgba(136,201,255,0.13);
+        background: #fff;
+      }
+      .user-avatar {
+        margin-right: 15px;
+      }
+      .user-avatar .avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #e0e7ff;
+        border: 2px solid #e0e7ff;
+      }
+      .user-info {
+        flex: 1;
+      }
+      .user-name {
+        font-weight: 600;
+        margin-bottom: 4px;
+        color: #333;
+      }
+      .user-bio {
+        font-size: 14px;
+        color: #777;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 180px;
+      }
+      .online-status {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background-color: #4caf50;
+        display: inline-block;
+        margin-right: 6px;
+      }
+      .offline-status {
+        background-color: #ccc;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 30px 20px;
+        color: #888;
+      }
+      .loading-spinner {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+      .spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid rgba(0, 0, 0, 0.1);
+        border-radius: 50%;
+        border-top-color: #88c9ff;
+        animation: spin 1s ease-in-out infinite;
+      }
+      @keyframes spin {
+        to { transform: rotate(360deg);}
+      }
+      @keyframes float {
+        0% { bottom: -100px; transform: translateX(0);}
+        50% { transform: translateX(100px);}
+        100% { bottom: 1080px; transform: translateX(-200px);}
+      }
+      @media (max-width: 480px) {
+        .new-chat-card {
+          border-radius: 0;
+          box-shadow: none;
+        }
+        .main-content {
+          padding-top: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bubbles">
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+    </div>
+    <div class="main-content">
+      <div class="new-chat-card">
+        <header class="header">
+          <button class="btn" onclick="history.back()">←</button>
+          <h1 class="header-title">发起新聊天</h1>
+        </header>
+        <div class="new-chat-container">
+          <div class="search-bar">
+            <input
+              type="text"
+              id="searchInput"
+              class="search-input"
+              placeholder="搜索联系人..."
+              oninput="searchUsers()"
+            />
+          </div>
+          <div class="categories">
+            <div class="category active" onclick="filterUsers('all')">全部</div>
+            <div class="category" onclick="filterUsers('recent')">最近联系</div>
+            <div class="category" onclick="filterUsers('following')">我的关注</div>
+            <div class="category" onclick="filterUsers('followers')">我的粉丝</div>
+            <div class="category" onclick="filterUsers('online')">当前在线</div>
+          </div>
+          <h2 class="section-title">推荐联系人</h2>
+          <div id="userList" class="user-list">
+            <div class="loading-spinner">
+              <div class="spinner"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="../../assets/js/storage.js"></script>
+    <script>
+      let currentUserId;
+      let allUsers = [];
+      let currentFilter = "all";
+
+      document.addEventListener("DOMContentLoaded", function () {
+        // 获取当前用户ID
+        currentUserId = AppStorage.session.get();
+        if (!currentUserId) {
+          window.location.href = "../auth/login.html";
+          return;
+        }
+
+        // 加载所有用户
+        loadUsers();
+      });
+
+      function loadUsers() {
+        const userListContainer = document.getElementById("userList");
+        const users = AppStorage.users.getAll();
+
+        // 过滤掉当前用户
+        allUsers = users.filter((user) => user.id !== currentUserId);
+
+        if (allUsers.length === 0) {
+          userListContainer.innerHTML =
+            '<div class="empty-state">暂无可聊天的用户</div>';
+          return;
+        }
+
+        // 根据当前筛选条件显示用户
+        filterUsers(currentFilter);
+      }
+
+      function filterUsers(filter) {
+        currentFilter = filter;
+
+        // 更新筛选分类样式
+        document.querySelectorAll(".category").forEach((category) => {
+          category.classList.remove("active");
+        });
+
+        const selectedCategory = Array.from(
+          document.querySelectorAll(".category")
+        ).find((category) =>
+          category.textContent.toLowerCase().includes(filter)
+        );
+
+        if (selectedCategory) {
+          selectedCategory.classList.add("active");
+        }
+
+        // 获取当前用户信息
+        const currentUser = AppStorage.users.getById(currentUserId);
+
+        // 筛选用户
+        let filteredUsers = [];
+
+        switch (filter) {
+          case "following":
+            // 显示我关注的用户
+            if (currentUser && currentUser.following) {
+              filteredUsers = allUsers.filter((user) =>
+                currentUser.following.includes(user.id)
+              );
+            }
+            break;
+
+          case "followers":
+            // 显示关注我的用户
+            if (currentUser && currentUser.followers) {
+              filteredUsers = allUsers.filter((user) =>
+                currentUser.followers.includes(user.id)
+              );
+            }
+            break;
+
+          case "recent":
+            // 显示最近聊天的用户
+            const conversations =
+              AppStorage.messages.getConversations(currentUserId);
+            const recentUserIds = conversations.map((convo) => convo.partnerId);
+            filteredUsers = allUsers.filter((user) =>
+              recentUserIds.includes(user.id)
+            );
+            break;
+
+          case "online":
+            // 模拟在线状态（随机一些用户）
+            filteredUsers = allUsers.filter(() => Math.random() > 0.5);
+            break;
+
+          default:
+            // 显示所有用户
+            filteredUsers = allUsers;
+        }
+
+        displayUsers(filteredUsers);
+      }
+
+      function searchUsers() {
+        const searchTerm = document
+          .getElementById("searchInput")
+          .value.toLowerCase()
+          .trim();
+
+        if (!searchTerm) {
+          // 如果搜索框为空，恢复到当前筛选
+          filterUsers(currentFilter);
+          return;
+        }
+
+        // 搜索用户名和昵称
+        const searchResults = allUsers.filter(
+          (user) =>
+            user.username.toLowerCase().includes(searchTerm) ||
+            (user.displayName &&
+              user.displayName.toLowerCase().includes(searchTerm))
+        );
+
+        displayUsers(searchResults);
+      }
+
+      function displayUsers(users) {
+        const userListContainer = document.getElementById("userList");
+
+        if (users.length === 0) {
+          userListContainer.innerHTML =
+            '<div class="empty-state">没有找到符合条件的用户</div>';
+          return;
+        }
+
+        let usersHTML = "";
+
+        users.forEach((user) => {
+          // 随机生成在线状态（实际应用中应该从服务器获取）
+          const isOnline = Math.random() > 0.5;
+          const statusClass = isOnline
+            ? "online-status"
+            : "online-status offline-status";
+
+          usersHTML += `
+          <div class="user-item" onclick="startChat('${user.id}')">
+            <div class="user-avatar">
+              <img src="${
+                user.avatar || "../../assets/img/默认头像.png"
+              }" alt="${
+            user.displayName
+          }" class="avatar" onerror="this.src='../../assets/img/默认头像.png';">
+            </div>
+            <div class="user-info">
+              <div class="user-name">${user.displayName}</div>
+              <div class="user-bio">${
+                user.bio || "这个人很懒，什么都没留下"
+              }</div>
+            </div>
+            <div>
+              <span class="${statusClass}"></span>
+              ${isOnline ? "在线" : "离线"}
+            </div>
+          </div>
+        `;
+        });
+
+        userListContainer.innerHTML = usersHTML;
+      }
+
+      function startChat(userId) {
+        // 检查是否已经有与该用户的聊天记录
+        const conversations = AppStorage.messages.getConversation(
+          currentUserId,
+          userId
+        );
+
+        // 如果没有聊天记录，创建一条欢迎消息
+        if (conversations.length === 0) {
+          const welcomeMessage = {
+            senderId: currentUserId,
+            receiverId: userId,
+            content: "你好，很高兴认识你！",
+            type: "text",
+          };
+
+          AppStorage.messages.create(welcomeMessage);
+        }
+
+        // 跳转到聊天页面
+        window.location.href = `chat.html?id=${userId}`;
+      }
+    </script>
+    <script>
+      // 动态调整气泡大小
+      function resizeBubbles() {
+        const bubbles = document.querySelectorAll('.bubble');
+        const vh = window.innerHeight / 100;
+        bubbles.forEach((bubble, index) => {
+          const size = (index % 2 === 0 ? 0.6 : 0.2) * vh * 10;
+          bubble.style.width = bubble.style.height = size + 'px';
+        });
+      }
+      window.addEventListener('resize', resizeBubbles);
+      resizeBubbles();
+    </script>
+  </body>
+</html>

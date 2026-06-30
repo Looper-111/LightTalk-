@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>聊天 - 轻语</title>
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+    <style>
+      :root {
+        --lightalk-primary: #88c9ff;
+        --lightalk-secondary: #b388ff;
+        --lightalk-mist: rgba(255,255,255,0.7);
+        --lightalk-text-light: #f8f9fa;
+      }
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(160deg, var(--lightalk-primary), var(--lightalk-secondary));
+        color: var(--lightalk-text-light);
+        overflow-x: hidden;
+      }
+      .bubbles {
+        position: fixed;
+        width: 100vw;
+        height: 100vh;
+        z-index: 1;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+      }
+      .bubble {
+        position: absolute;
+        bottom: -100px;
+        background: var(--lightalk-mist);
+        border-radius: 50%;
+        opacity: 0.5;
+        animation: float 15s infinite ease-in;
+      }
+      .bubble:nth-child(1) { width: 40px; height: 40px; left: 10%; animation-duration: 16s; }
+      .bubble:nth-child(2) { width: 20px; height: 20px; left: 20%; animation-duration: 10s; animation-delay: 1s; }
+      .bubble:nth-child(3) { width: 50px; height: 50px; left: 35%; animation-duration: 17s; animation-delay: 2s; }
+      .bubble:nth-child(4) { width: 80px; height: 80px; left: 50%; animation-duration: 22s; animation-delay: 0s; }
+      .bubble:nth-child(5) { width: 35px; height: 35px; left: 55%; animation-duration: 14s; animation-delay: 1s; }
+      .bubble:nth-child(6) { width: 45px; height: 45px; left: 65%; animation-duration: 16s; animation-delay: 3s; }
+      .bubble:nth-child(7) { width: 25px; height: 25px; left: 75%; animation-duration: 18s; animation-delay: 2s; }
+      .bubble:nth-child(8) { width: 80px; height: 80px; left: 80%; animation-duration: 20s; animation-delay: 1s; }
+      .bubble:nth-child(9) { width: 30px; height: 30px; left: 5%; animation-duration: 13s; animation-delay: 2s; }
+      .bubble:nth-child(10) { width: 60px; height: 60px; left: 18%; animation-duration: 19s; animation-delay: 3s; }
+      .bubble:nth-child(11) { width: 22px; height: 22px; left: 28%; animation-duration: 12s; animation-delay: 1.5s; }
+      .bubble:nth-child(12) { width: 55px; height: 55px; left: 38%; animation-duration: 21s; animation-delay: 2.5s; }
+      .bubble:nth-child(13) { width: 38px; height: 38px; left: 44%; animation-duration: 15s; animation-delay: 0.5s; }
+      .bubble:nth-child(14) { width: 26px; height: 26px; left: 60%; animation-duration: 17s; animation-delay: 4s; }
+      .bubble:nth-child(15) { width: 70px; height: 70px; left: 68%; animation-duration: 23s; animation-delay: 2.2s; }
+      .bubble:nth-child(16) { width: 18px; height: 18px; left: 85%; animation-duration: 11s; animation-delay: 1.2s; }
+      .bubble:nth-child(17) { width: 42px; height: 42px; left: 92%; animation-duration: 18s; animation-delay: 3.5s; }
+      .bubble:nth-child(18) { width: 33px; height: 33px; left: 15%; animation-duration: 14s; animation-delay: 2.8s; }
+      .bubble:nth-child(19) { width: 48px; height: 48px; left: 23%; animation-duration: 20s; animation-delay: 1.7s; }
+      .bubble:nth-child(20) { width: 24px; height: 24px; left: 73%; animation-duration: 13s; animation-delay: 3.1s; }
+      .bubble:nth-child(21) { width: 36px; height: 36px; left: 58%; animation-duration: 16s; animation-delay: 2.3s; }
+      .bubble:nth-child(22) { width: 62px; height: 62px; left: 82%; animation-duration: 22s; animation-delay: 1.9s; }
+      .bubble:nth-child(23) { width: 27px; height: 27px; left: 33%; animation-duration: 15s; animation-delay: 0.8s; }
+      .bubble:nth-child(24) { width: 52px; height: 52px; left: 95%; animation-duration: 18s; animation-delay: 2.6s; }
+      @keyframes float {
+        0% { bottom: -100px; transform: translateX(0);}
+        50% { transform: translateX(100px);}
+        100% { bottom: 1080px; transform: translateX(-200px);}
+      }
+      .chat-header {
+        display: flex;
+        align-items: center;
+        padding: 10px 15px;
+        background: rgba(255,255,255,0.97);
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        border-radius: 0 0 18px 18px;
+      }
+      .header-avatar {
+        margin-right: 15px;
+      }
+      .header-info {
+        flex: 1;
+      }
+      .header-name {
+        font-weight: 600;
+        color: #333;
+      }
+      .header-status {
+        font-size: 12px;
+        color: #777;
+      }
+      .chat-container {
+        display: flex;
+        flex-direction: column;
+        height: calc(100vh - 60px);
+        position: relative;
+        z-index: 2;
+        max-width: 480px;
+        margin: 0 auto;
+      }
+      .chat-messages {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding: 15px;
+        padding-top: 70px;
+        padding-bottom: 90px;
+        background: rgba(255,255,255,0.97);
+        border-radius: 18px 18px 0 0;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+      }
+      .message-container {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 10px;
+      }
+      .message {
+        max-width: 75%;
+        padding: 10px 15px;
+        border-radius: 18px;
+        position: relative;
+        margin-bottom: 2px;
+        word-break: break-all;
+        font-size: 15px;
+      }
+      .message-sent {
+        align-self: flex-end;
+        background: linear-gradient(90deg, #88c9ff 60%, #b388ff 100%);
+        color: #fff;
+        border-bottom-right-radius: 5px;
+        margin-left: auto;
+        box-shadow: 0 2px 8px rgba(136,201,255,0.08);
+      }
+      .message-received {
+        align-self: flex-start;
+        background-color: #f8f9fa;
+        color: #333;
+        border-bottom-left-radius: 5px;
+        box-shadow: 0 2px 8px rgba(136,201,255,0.04);
+      }
+      .message-image {
+        max-width: 200px;
+        max-height: 200px;
+        border-radius: 10px;
+        cursor: pointer;
+        background: #e0e7ff;
+      }
+      .message-time {
+        font-size: 10px;
+        color: #999;
+        margin-top: 2px;
+        text-align: right;
+      }
+      .date-separator {
+        text-align: center;
+        color: #aaa;
+        font-size: 12px;
+        margin: 18px 0 8px 0;
+        letter-spacing: 1px;
+      }
+      .chat-input {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        padding: 10px 15px;
+        background: rgba(255,255,255,0.97);
+        box-shadow: 0 -2px 10px rgba(136,201,255,0.10);
+        border-radius: 18px 18px 0 0;
+        z-index: 10;
+        max-width: 480px;
+        margin: 0 auto;
+      }
+      .chat-input-field {
+        flex: 1;
+        padding: 10px 15px;
+        border: 1.5px solid #e0e0e0;
+        border-radius: 20px;
+        margin-right: 10px;
+        outline: none;
+        font-size: 15px;
+        background: #f8f9fa;
+        color: #222;
+        transition: border 0.2s;
+      }
+      .chat-input-field:focus {
+        border: 1.5px solid #88c9ff;
+        background: #fff;
+      }
+      .input-actions {
+        display: flex;
+        align-items: center;
+      }
+      .action-btn {
+        background: none;
+        border: none;
+        font-size: 20px;
+        margin-right: 10px;
+        cursor: pointer;
+        color: #88c9ff;
+        transition: color 0.2s;
+      }
+      .action-btn:hover {
+        color: #b388ff;
+      }
+      .send-btn {
+        background: linear-gradient(90deg, #88c9ff 60%, #b388ff 100%);
+        color: white;
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 20px;
+        box-shadow: 0 2px 10px rgba(136,201,255,0.10);
+        transition: background 0.2s;
+      }
+      .send-btn:hover {
+        background: linear-gradient(90deg, #b388ff 60%, #88c9ff 100%);
+      }
+      .btn {
+        background: transparent;
+        border: none;
+        color: #88c9ff;
+        font-size: 1.2rem;
+        cursor: pointer;
+        border-radius: 50%;
+        padding: 6px 10px;
+        transition: background 0.2s;
+      }
+      .btn:hover {
+        background: rgba(136,201,255,0.08);
+        color: #b388ff;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 50px 20px;
+        color: #777;
+        font-size: 1.1rem;
+      }
+      @media (max-width: 520px) {
+        .chat-messages, .chat-detail-container, .chat-input {
+          border-radius: 0;
+          box-shadow: none;
+        }
+        .chat-container {
+          max-width: 100vw;
+        }
+        .chat-input {
+          max-width: 100vw;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bubbles">
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+    </div>
+    <div class="chat-header">
+      <button class="btn" onclick="history.back()">←</button>
+      <div class="header-avatar">
+        <img
+          id="partnerAvatar"
+          src="../../assets/img/默认头像.png"
+          alt="头像"
+          class="avatar"
+          onerror="this.src='../../assets/img/默认头像.png'"
+        />
+      </div>
+      <div class="header-info">
+        <div id="partnerName" class="header-name">加载中...</div>
+        <div class="header-status">在线</div>
+      </div>
+      <button class="btn" onclick="viewProfile()">👤</button>
+    </div>
+    <div class="chat-container">
+      <div id="chatMessages" class="chat-messages">
+        <!-- 消息内容将通过JavaScript动态加载 -->
+        <div class="loading-message">加载中...</div>
+      </div>
+      <div class="chat-input">
+        <input
+          type="text"
+          id="messageInput"
+          class="chat-input-field"
+          placeholder="输入消息..."
+        />
+        <div class="input-actions">
+          <button class="action-btn" id="imageBtn">🖼️</button>
+          <button class="action-btn">😊</button>
+          <button class="send-btn" id="sendBtn">→</button>
+        </div>
+        <input
+          type="file"
+          id="imageInput"
+          accept="image/*"
+          style="display: none"
+        />
+      </div>
+    </div>
+    <script src="../../assets/js/storage.js"></script>
+    <script>
+      let partnerId;
+
+      document.addEventListener("DOMContentLoaded", function () {
+        // 获取当前用户ID
+        const currentUserId = AppStorage.session.get();
+        if (!currentUserId) {
+          window.location.href = "../auth/login.html";
+          return;
+        }
+
+        // 获取聊天对象ID
+        const urlParams = new URLSearchParams(window.location.search);
+        partnerId = urlParams.get("id");
+
+        if (!partnerId) {
+          alert("找不到聊天对象");
+          history.back();
+          return;
+        }
+
+        // 加载聊天对象信息
+        loadPartnerInfo(partnerId);
+
+        // 加载聊天记录
+        loadChatMessages(currentUserId, partnerId);
+
+        // 设置事件监听
+        document
+          .getElementById("sendBtn")
+          .addEventListener("click", sendMessage);
+        document
+          .getElementById("messageInput")
+          .addEventListener("keypress", function (e) {
+            if (e.key === "Enter") {
+              sendMessage();
+            }
+          });
+
+        document
+          .getElementById("imageBtn")
+          .addEventListener("click", function () {
+            document.getElementById("imageInput").click();
+          });
+
+        document
+          .getElementById("imageInput")
+          .addEventListener("change", sendImageMessage);
+
+        // 每5秒刷新一次消息
+        setInterval(() => {
+          loadChatMessages(currentUserId, partnerId, false);
+        }, 5000);
+      });
+
+      function loadPartnerInfo(userId) {
+        const user = AppStorage.users.getById(userId);
+        if (!user) return;
+
+        document.getElementById("partnerAvatar").src = user.avatar;
+        document.getElementById("partnerName").textContent = user.displayName;
+        document.title = `聊天 - ${user.displayName}`;
+      }
+
+      function loadChatMessages(userId, partnerId, scroll = true) {
+        const messagesContainer = document.getElementById("chatMessages");
+        const conversation = AppStorage.messages.getConversation(
+          userId,
+          partnerId
+        );
+
+        if (conversation.length === 0) {
+          messagesContainer.innerHTML =
+            '<div class="empty-state">没有消息记录，开始聊天吧！</div>';
+          return;
+        }
+
+        let messagesHTML = "";
+        let currentDate = null;
+
+        conversation.forEach((message) => {
+          // 标记消息为已读
+          if (message.receiverId === userId && message.status !== "read") {
+            AppStorage.messages.markAsRead(message.id);
+          }
+
+          // 检查是否需要显示日期分隔线
+          const messageDate = new Date(message.createdAt).toLocaleDateString();
+          if (currentDate !== messageDate) {
+            messagesHTML += `<div class="date-separator">${messageDate}</div>`;
+            currentDate = messageDate;
+          }
+
+          const isSent = message.senderId === userId;
+          const messageClass = isSent ? "message-sent" : "message-received";
+          const time = new Date(message.createdAt).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+
+          let messageContent = "";
+          if (message.type === "text") {
+            messageContent = `<div class="message ${messageClass}">${message.content}</div>`;
+          } else if (message.type === "image") {
+            messageContent = `
+            <div class="message ${messageClass}">
+              <img src="${message.content}" alt="图片消息" class="message-image" onclick="viewImage('${message.content}')">
+            </div>
+          `;
+          }
+
+          messagesHTML += `
+          <div class="message-container">
+            ${messageContent}
+            <div class="message-time ${
+              isSent ? "sent-time" : "received-time"
+            }">${time}</div>
+          </div>
+        `;
+        });
+
+        messagesContainer.innerHTML = messagesHTML;
+
+        // 滚动到底部
+        if (scroll) {
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+      }
+
+      function sendMessage() {
+        const messageInput = document.getElementById("messageInput");
+        const content = messageInput.value.trim();
+
+        if (!content) return;
+
+        const currentUserId = AppStorage.session.get();
+
+        const messageData = {
+          senderId: currentUserId,
+          receiverId: partnerId,
+          content: content,
+          type: "text",
+        };
+
+        AppStorage.messages.create(messageData);
+
+        // 清空输入框
+        messageInput.value = "";
+
+        // 重新加载消息
+        loadChatMessages(currentUserId, partnerId);
+      }
+
+      function sendImageMessage(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const imageData = e.target.result;
+          const currentUserId = AppStorage.session.get();
+
+          const messageData = {
+            senderId: currentUserId,
+            receiverId: partnerId,
+            content: imageData,
+            type: "image",
+          };
+
+          AppStorage.messages.create(messageData);
+
+          // 重新加载消息
+          loadChatMessages(currentUserId, partnerId);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function viewProfile() {
+        window.location.href = `contact-profile.html?id=${partnerId}`;
+      }
+
+      function viewImage(imageUrl) {
+        window.location.href = `../feed/image-viewer.html?url=${encodeURIComponent(
+          imageUrl
+        )}`;
+      }
+
+      // 动态调整气泡大小
+      function resizeBubbles() {
+        const bubbles = document.querySelectorAll('.bubble');
+        const vh = window.innerHeight / 100;
+        bubbles.forEach((bubble, index) => {
+          const size = (index % 2 === 0 ? 0.6 : 0.2) * vh * 10;
+          bubble.style.width = bubble.style.height = size + 'px';
+        });
+      }
+      window.addEventListener('resize', resizeBubbles);
+      resizeBubbles();
+    </script>
+  </body>
+</html>

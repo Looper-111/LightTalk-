@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>出错了 - 社交圈</title>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <style>
+    body {
+      background-color: #f5f7fa;
+      color: #333;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    }
+    
+    .error-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      text-align: center;
+    }
+    
+    .error-code {
+      font-size: 72px;
+      font-weight: 700;
+      color: #2575fc;
+      margin-bottom: 10px;
+      line-height: 1;
+    }
+    
+    .error-title {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    
+    .error-message {
+      font-size: 16px;
+      line-height: 1.5;
+      color: #666;
+      margin-bottom: 30px;
+      max-width: 400px;
+    }
+    
+    .error-illustration {
+      width: 200px;
+      height: 200px;
+      margin-bottom: 30px;
+    }
+    
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 100%;
+      max-width: 300px;
+    }
+    
+    .primary-button {
+      background-color: #2575fc;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    
+    .primary-button:hover {
+      background-color: #1c64e0;
+    }
+    
+    .secondary-button {
+      background-color: #f0f2f5;
+      color: #333;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    
+    .secondary-button:hover {
+      background-color: #e4e6e9;
+    }
+    
+    .details-section {
+      margin-top: 30px;
+      padding: 15px;
+      background-color: #fff;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 500px;
+      text-align: left;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .details-title {
+      font-weight: 600;
+      margin-bottom: 10px;
+      font-size: 16px;
+      color: #333;
+    }
+    
+    .error-details {
+      background-color: #f5f5f5;
+      padding: 12px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 14px;
+      color: #555;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      margin-bottom: 15px;
+    }
+    
+    .toggle-details {
+      color: #2575fc;
+      font-size: 14px;
+      margin-top: 20px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    
+    .status-section {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+      width: 100%;
+      max-width: 500px;
+    }
+    
+    .status-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: #4cd964;
+      margin-right: 8px;
+    }
+    
+    .status-text {
+      font-size: 14px;
+      color: #666;
+    }
+    
+    @media (max-width: 480px) {
+      .error-code {
+        font-size: 60px;
+      }
+      
+      .error-title {
+        font-size: 20px;
+      }
+      
+      .error-illustration {
+        width: 150px;
+        height: 150px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="error-container">
+    <svg class="error-illustration" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="100" cy="100" r="90" fill="#f0f4ff" />
+      <path d="M58 60c12-8 36-12 54-4 18 8 28 20 30 40 2 20-8 40-28 48s-40 0-52-16c-12-16-16-60 0-66" fill="#e6edff" />
+      <circle cx="100" cy="100" r="60" fill="none" stroke="#2575fc" stroke-width="6" stroke-dasharray="15 10" />
+      <circle cx="76" cy="86" r="8" fill="#2575fc" />
+      <circle cx="124" cy="86" r="8" fill="#2575fc" />
+      <path d="M80 126c6 6 34 6 40 0" fill="none" stroke="#2575fc" stroke-width="5" stroke-linecap="round" />
+      <path d="M71 50l-12-12M129 50l12-12" fill="none" stroke="#ff4757" stroke-width="4" stroke-linecap="round" />
+    </svg>
+    
+    <div class="error-code" id="errorCode">404</div>
+    <div class="error-title" id="errorTitle">页面不存在</div>
+    <div class="error-message" id="errorMessage">
+      抱歉，您请求的页面不存在或已被移除。请检查链接是否正确，或返回首页。
+    </div>
+    
+    <div class="action-buttons">
+      <button class="primary-button" onclick="goBack()">返回上一页</button>
+      <button class="secondary-button" onclick="goHome()">回到首页</button>
+    </div>
+    
+    <div class="toggle-details" onclick="toggleErrorDetails()">显示错误详情</div>
+    
+    <div class="details-section" id="errorDetails" style="display: none;">
+      <div class="details-title">错误详情</div>
+      <div class="error-details" id="errorDetailsText">
+错误类型: 404 Not Found
+时间: 2025-05-22 18:09:47
+请求路径: /unknown-page
+用户代理: Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X)
+会话ID: user_session_12345
+      </div>
+      <button class="secondary-button" onclick="copyErrorDetails()">复制错误信息</button>
+    </div>
+    
+    <div class="status-section">
+      <div class="status-indicator"></div>
+      <div class="status-text">我们的服务器正常运行中</div>
+    </div>
+  </div>
+
+  <script>
+    // 从URL参数获取错误信息
+    document.addEventListener('DOMContentLoaded', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const code = urlParams.get('code') || '404';
+      const title = urlParams.get('title') || getDefaultTitle(code);
+      const message = urlParams.get('message') || getDefaultMessage(code);
+      
+      document.getElementById('errorCode').textContent = code;
+      document.getElementById('errorTitle').textContent = title;
+      document.getElementById('errorMessage').textContent = message;
+      
+      // 设置页面标题
+      document.title = `${code} - ${title} - 社交圈`;
+      
+      // 更新错误详情
+      updateErrorDetails(code);
+    });
+    
+    function getDefaultTitle(code) {
+      const titles = {
+        '400': '错误请求',
+        '401': '未授权',
+        '403': '禁止访问',
+        '404': '页面不存在',
+        '500': '服务器错误',
+        '503': '服务不可用'
+      };
+      return titles[code] || '未知错误';
+    }
+    
+    function getDefaultMessage(code) {
+      const messages = {
+        '400': '服务器无法理解您的请求，请检查输入是否正确。',
+        '401': '您需要登录后才能访问此页面。',
+        '403': '您没有权限访问此页面或资源。',
+        '404': '抱歉，您请求的页面不存在或已被移除。请检查链接是否正确，或返回首页。',
+        '500': '服务器遇到了意外错误，我们正在努力修复中。请稍后再试。',
+        '503': '服务器暂时不可用，可能正在维护或超载。请稍后再试。'
+      };
+      return messages[code] || '发生了未知错误，请稍后再试或联系客服。';
+    }
+    
+    function updateErrorDetails(code) {
+      const now = new Date().toLocaleString();
+      const path = window.location.pathname;
+      const userAgent = navigator.userAgent;
+      
+      // 生成随机会话ID
+      const sessionId = 'user_session_' + Math.random().toString(36).substring(2, 10);
+      
+      // 错误详情文本
+      const details = `错误类型: ${code} ${getDefaultTitle(code)}
+时间: ${now}
+请求路径: ${path}
+用户代理: ${userAgent}
+会话ID: ${sessionId}`;
+      
+      document.getElementById('errorDetailsText').textContent = details;
+    }
+    
+    function toggleErrorDetails() {
+      const detailsSection = document.getElementById('errorDetails');
+      const toggleButton = document.querySelector('.toggle-details');
+      
+      if (detailsSection.style.display === 'none') {
+        detailsSection.style.display = 'block';
+        toggleButton.textContent = '隐藏错误详情';
+      } else {
+        detailsSection.style.display = 'none';
+        toggleButton.textContent = '显示错误详情';
+      }
+    }
+    
+    function copyErrorDetails() {
+      const details = document.getElementById('errorDetailsText').textContent;
+      
+      // 尝试使用现代API复制
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(details)
+          .then(() => alert('错误信息已复制到剪贴板'))
+          .catch(() => fallbackCopy(details));
+      } else {
+        fallbackCopy(details);
+      }
+    }
+    
+    function fallbackCopy(text) {
+      // 创建临时文本区域
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';  // 避免滚动页面
+      document.body.appendChild(textarea);
+      textarea.select();
+      
+      try {
+        document.execCommand('copy');
+        alert('错误信息已复制到剪贴板');
+      } catch (err) {
+        alert('复制失败，请手动复制错误信息');
+      }
+      
+      document.body.removeChild(textarea);
+    }
+    
+    function goBack() {
+      // 检查是否有历史记录可以返回
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        // 如果没有历史记录，则回到首页
+        goHome();
+      }
+    }
+    
+    function goHome() {
+      window.location.href = '../feed/feed.html';
+    }
+    
+    // 检查网络状态
+    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('offline', updateNetworkStatus);
+    
+    function updateNetworkStatus() {
+      const statusIndicator = document.querySelector('.status-indicator');
+      const statusText = document.querySelector('.status-text');
+      
+      if (navigator.onLine) {
+        statusIndicator.style.backgroundColor = '#4cd964';
+        statusText.textContent = '我们的服务器正常运行中';
+      } else {
+        statusIndicator.style.backgroundColor = '#ff3b30';
+        statusText.textContent = '您的网络连接已断开';
+      }
+    }
+    
+    // 初始检查网络状态
+    updateNetworkStatus();
+  </script>
+</body>
+</html>

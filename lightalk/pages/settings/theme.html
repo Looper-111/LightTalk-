@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>主题设置 - 轻语</title>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <style>
+    .theme-container {
+      padding-bottom: 20px;
+    }
+    
+    .theme-section {
+      margin-bottom: 20px;
+    }
+    
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 20px 0 15px;
+      color: #333;
+      padding: 0 15px;
+    }
+    
+    .theme-card {
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      margin-bottom: 15px;
+      overflow: hidden;
+    }
+    
+    .theme-option {
+      display: flex;
+      align-items: center;
+      padding: 15px;
+      border-bottom: 1px solid #f0f2f5;
+    }
+    
+    .theme-option:last-child {
+      border-bottom: none;
+    }
+    
+    .theme-radio {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      margin-right: 15px;
+      flex-shrink: 0;
+    }
+    
+    .theme-radio input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .radio-mark {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 22px;
+      width: 22px;
+      background-color: white;
+      border: 2px solid #ddd;
+      border-radius: 50%;
+      transition: all 0.2s;
+    }
+    
+    .theme-radio input:checked ~ .radio-mark {
+      border-color: #2575fc;
+    }
+    
+    .radio-mark:after {
+      content: "";
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #2575fc;
+      display: none;
+      transition: all 0.2s;
+    }
+    
+    .theme-radio input:checked ~ .radio-mark:after {
+      display: block;
+    }
+    
+    .theme-info {
+      flex: 1;
+    }
+    
+    .theme-name {
+      font-weight: 500;
+      margin-bottom: 5px;
+      color: #333;
+    }
+    
+    .theme-description {
+      font-size: 13px;
+      color: #666;
+    }
+    
+    .theme-preview {
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      flex-shrink: 0;
+    }
+    
+    .preview-light {
+      background: linear-gradient(to bottom, #ffffff 50%, #f0f4ff 50%);
+    }
+    
+    .preview-dark {
+      background: linear-gradient(to bottom, #1a1a1a 50%, #2c2c2c 50%);
+    }
+    
+    .preview-blue {
+      background: linear-gradient(to bottom, #1a73e8 50%, #4285f4 50%);
+    }
+    
+    .preview-pink {
+      background: linear-gradient(to bottom, #e91e63 50%, #f06292 50%);
+    }
+    
+    .preview-green {
+      background: linear-gradient(to bottom, #00897b 50%, #26a69a 50%);
+    }
+    
+    .preview-auto {
+      background: linear-gradient(135deg, #ffffff 50%, #1a1a1a 50%);
+    }
+    
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      padding: 15px;
+    }
+    
+    .color-option {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .color-option.selected::after {
+      content: "✓";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 20px;
+      font-weight: bold;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+    
+    .color-blue {
+      background-color: #2575fc;
+    }
+    
+    .color-purple {
+      background-color: #8e44ad;
+    }
+    
+    .color-pink {
+      background-color: #e91e63;
+    }
+    
+    .color-red {
+      background-color: #e74c3c;
+    }
+    
+    .color-orange {
+      background-color: #ff9500;
+    }
+    
+    .color-yellow {
+      background-color: #f1c40f;
+    }
+    
+    .color-green {
+      background-color: #2ecc71;
+    }
+    
+    .color-teal {
+      background-color: #1abc9c;
+    }
+    
+    .color-cyan {
+      background-color: #00bcd4;
+    }
+    
+    .color-indigo {
+      background-color: #3f51b5;
+    }
+    
+    .font-option {
+      display: flex;
+      align-items: center;
+      padding: 15px;
+      border-bottom: 1px solid #f0f2f5;
+      cursor: pointer;
+    }
+    
+    .font-option:last-child {
+      border-bottom: none;
+    }
+    
+    .font-sample {
+      flex: 1;
+      font-size: 16px;
+    }
+    
+    .font-default {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    
+    .font-serif {
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    
+    .font-rounded {
+      font-family: "Varela Round", "Comic Sans MS", cursive, sans-serif;
+    }
+    
+    .font-monospace {
+      font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+    
+    .font-condensed {
+      font-family: "SF Compact Display", "Arial Narrow", sans-serif;
+    }
+    
+    .font-option.selected {
+      background-color: #f0f4ff;
+    }
+    
+    .font-option.selected .font-sample {
+      color: #2575fc;
+      font-weight: 500;
+    }
+    
+    .check-icon {
+      color: #2575fc;
+      margin-left: 10px;
+      font-size: 18px;
+    }
+    
+    .text-size-slider {
+      padding: 15px;
+    }
+    
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    
+    .slider-label {
+      font-weight: 500;
+      color: #333;
+    }
+    
+    .size-preview {
+      color: #666;
+      font-size: 13px;
+    }
+    
+    .slider-container {
+      display: flex;
+      align-items: center;
+    }
+    
+    .size-icon {
+      font-size: 12px;
+      color: #666;
+      margin-right: 10px;
+    }
+    
+    .size-icon.large {
+      font-size: 18px;
+      margin-left: 10px;
+    }
+    
+    .slider {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 2px;
+      background: #e0e7ff;
+      outline: none;
+    }
+    
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2575fc;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    
+    .slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2575fc;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      border: none;
+    }
+    
+    .theme-toggle {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 24px;
+      margin-left: auto;
+    }
+    
+    .theme-toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: .3s;
+      border-radius: 24px;
+    }
+    
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+    
+    input:checked + .toggle-slider {
+      background-color: #2575fc;
+    }
+    
+    input:checked + .toggle-slider:before {
+      transform: translateX(22px);
+    }
+    
+    .theme-preview-container {
+      padding: 15px;
+    }
+    
+    .preview-phone {
+      width: 100%;
+      height: 200px;
+      border-radius: 15px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+      transition: all 0.3s;
+    }
+    
+    .preview-header {
+      height: 40px;
+      display: flex;
+      align-items: center;
+      padding: 0 15px;
+      transition: all 0.3s;
+    }
+    
+    .preview-content {
+      height: calc(100% - 40px);
+      padding: 10px;
+      transition: all 0.3s;
+    }
+    
+    .preview-item {
+      border-radius: 8px;
+      height: 60px;
+      margin-bottom: 8px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      transition: all 0.3s;
+    }
+    
+    .preview-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin-right: 10px;
+      flex-shrink: 0;
+      transition: all 0.3s;
+    }
+    
+    .preview-lines {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    
+    .preview-line {
+      height: 8px;
+      border-radius: 4px;
+      width: 60%;
+      transition: all 0.3s;
+    }
+    
+    .preview-line.long {
+      width: 90%;
+    }
+    
+    /* Light theme preview */
+    .preview-phone.light .preview-header {
+      background-color: #ffffff;
+      border-bottom: 1px solid #eee;
+    }
+    
+    .preview-phone.light .preview-content {
+      background-color: #f5f5f5;
+    }
+    
+    .preview-phone.light .preview-item {
+      background-color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .preview-phone.light .preview-circle {
+      background-color: #e0e7ff;
+    }
+    
+    .preview-phone.light .preview-line {
+      background-color: #ddd;
+    }
+    
+    /* Dark theme preview */
+    .preview-phone.dark .preview-header {
+      background-color: #1a1a1a;
+      border-bottom: 1px solid #333;
+    }
+    
+    .preview-phone.dark .preview-content {
+      background-color: #121212;
+    }
+    
+    .preview-phone.dark .preview-item {
+      background-color: #1e1e1e;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    
+    .preview-phone.dark .preview-circle {
+      background-color: #333;
+    }
+    
+    .preview-phone.dark .preview-line {
+      background-color: #444;
+    }
+    
+    .info-banner {
+      background-color: #f0f4ff;
+      border-left: 4px solid #2575fc;
+      padding: 12px 15px;
+      margin: 15px;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #555;
+      line-height: 1.5;
+    }
+    
+    .save-button {
+      background-color: #2575fc;
+      color: white;
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      margin: 15px;
+      transition: background-color 0.2s;
+      width: calc(100% - 30px);
+    }
+    
+    .save-button:hover {
+      background-color: #1c64e0;
+    }
+    
+    .save-button:disabled {
+      background-color: #c8d6e5;
+      cursor: not-allowed;
+    }
+    
+    .restart-note {
+      text-align: center;
+      font-size: 13px;
+      color: #666;
+      margin: 10px 15px;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <button class="btn" onclick="history.back()">返回</button>
+    <h1 class="header-title">主题设置</h1>
+    <button class="btn" onclick="resetToDefault()">重置</button>
+  </header>
+  
+  <div class="container theme-container">
+    <div class="theme-preview-container">
+      <div class="preview-phone light" id="themePreview">
+        <div class="preview-header"></div>
+        <div class="preview-content">
+          <div class="preview-item">
+            <div class="preview-circle"></div>
+            <div class="preview-lines">
+              <div class="preview-line"></div>
+              <div class="preview-line long"></div>
+            </div>
+          </div>
+          <div class="preview-item">
+            <div class="preview-circle"></div>
+            <div class="preview-lines">
+              <div class="preview-line"></div>
+              <div class="preview-line long"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="section-title">外观模式</div>
+    
+    <div class="theme-card">
+      <div class="theme-option">
+        <label class="theme-radio">
+          <input type="radio" name="theme" value="light" checked onchange="updateTheme('light')">
+          <span class="radio-mark"></span>
+        </label>
+        <div class="theme-info">
+          <div class="theme-name">浅色模式</div>
+          <div class="theme-description">默认浅色背景与深色文本</div>
+        </div>
+        <div class="theme-preview preview-light"></div>
+      </div>
+      
+      <div class="theme-option">
+        <label class="theme-radio">
+          <input type="radio" name="theme" value="dark" onchange="updateTheme('dark')">
+          <span class="radio-mark"></span>
+        </label>
+        <div class="theme-info">
+          <div class="theme-name">深色模式</div>
+          <div class="theme-description">深色背景与浅色文本，减少眼睛疲劳</div>
+        </div>
+        <div class="theme-preview preview-dark"></div>
+      </div>
+      
+      <div class="theme-option">
+        <label class="theme-radio">
+          <input type="radio" name="theme" value="auto" onchange="updateTheme('auto')">
+          <span class="radio-mark"></span>
+        </label>
+        <div class="theme-info">
+          <div class="theme-name">跟随系统</div>
+          <div class="theme-description">根据系统设置自动切换明暗模式</div>
+        </div>
+        <div class="theme-preview preview-auto"></div>
+      </div>
+    </div>
+    
+    <div class="theme-option" style="background-color: white; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-top: 10px;">
+      <div class="theme-info">
+        <div class="theme-name">省电模式下使用深色主题</div>
+        <div class="theme-description">当设备开启省电模式时自动切换</div>
+      </div>
+      <label class="theme-toggle">
+        <input type="checkbox" id="batterySaverToggle" onchange="toggleBatterySaver()">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    
+    <div class="section-title">主题颜色</div>
+    
+    <div class="theme-card">
+      <div class="color-grid">
+        <div class="color-option color-blue selected" onclick="selectColor('blue', this)"></div>
+        <div class="color-option color-purple" onclick="selectColor('purple', this)"></div>
+        <div class="color-option color-pink" onclick="selectColor('pink', this)"></div>
+        <div class="color-option color-red" onclick="selectColor('red', this)"></div>
+        <div class="color-option color-orange" onclick="selectColor('orange', this)"></div>
+        <div class="color-option color-yellow" onclick="selectColor('yellow', this)"></div>
+        <div class="color-option color-green" onclick="selectColor('green', this)"></div>
+        <div class="color-option color-teal" onclick="selectColor('teal', this)"></div>
+        <div class="color-option color-cyan" onclick="selectColor('cyan', this)"></div>
+        <div class="color-option color-indigo" onclick="selectColor('indigo', this)"></div>
+      </div>
+    </div>
+    
+    <div class="section-title">字体设置</div>
+    
+    <div class="theme-card">
+      <div class="font-option selected" onclick="selectFont('default', this)">
+        <div class="font-sample font-default">默认字体 - 社交圈 App</div>
+        <div class="check-icon">✓</div>
+      </div>
+      
+      <div class="font-option" onclick="selectFont('serif', this)">
+        <div class="font-sample font-serif">衬线字体 - 社交圈 App</div>
+      </div>
+      
+      <div class="font-option" onclick="selectFont('rounded', this)">
+        <div class="font-sample font-rounded">圆润字体 - 社交圈 App</div>
+      </div>
+      
+      <div class="font-option" onclick="selectFont('monospace', this)">
+        <div class="font-sample font-monospace">等宽字体 - 社交圈 App</div>
+      </div>
+      
+      <div class="font-option" onclick="selectFont('condensed', this)">
+        <div class="font-sample font-condensed">紧凑字体 - 社交圈 App</div>
+      </div>
+    </div>
+    
+    <div class="theme-card">
+      <div class="text-size-slider">
+        <div class="slider-header">
+          <div class="slider-label">文字大小</div>
+          <div class="size-preview" id="sizePreview">正常</div>
+        </div>
+        <div class="slider-container">
+          <div class="size-icon">A</div>
+          <input type="range" min="1" max="5" value="3" class="slider" id="fontSizeSlider" oninput="adjustFontSize()">
+          <div class="size-icon large">A</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="section-title">界面设置</div>
+    
+    <div class="theme-card">
+      <div class="theme-option">
+        <div class="theme-info">
+          <div class="theme-name">圆角风格</div>
+          <div class="theme-description">使用更大的圆角效果</div>
+        </div>
+        <label class="theme-toggle">
+          <input type="checkbox" id="roundedToggle" checked onchange="toggleRounded()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      
+      <div class="theme-option">
+        <div class="theme-info">
+          <div class="theme-name">减弱动效</div>
+          <div class="theme-description">减少界面动画效果</div>
+        </div>
+        <label class="theme-toggle">
+          <input type="checkbox" id="reduceMotionToggle" onchange="toggleReduceMotion()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      
+      <div class="theme-option">
+        <div class="theme-info">
+          <div class="theme-name">高对比度模式</div>
+          <div class="theme-description">增强文本和背景对比度</div>
+        </div>
+        <label class="theme-toggle">
+          <input type="checkbox" id="highContrastToggle" onchange="toggleHighContrast()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+    
+    <div class="info-banner">
+      部分设置更改可能需要重启应用才能完全生效。
+    </div>
+    
+    <button class="save-button" onclick="saveSettings()">保存设置</button>
+    
+    <div class="restart-note">
+      主题设置将在下次启动应用时完全生效
+    </div>
+  </div>
+
+  <script>
+    // 当前主题设置
+    let currentSettings = {
+      theme: 'light',
+      color: 'blue',
+      font: 'default',
+      fontSize: 3,
+      batterySaver: false,
+      rounded: true,
+      reduceMotion: false,
+      highContrast: false
+    };
+    
+    // 初始化页面
+    document.addEventListener('DOMContentLoaded', function() {
+      // 加载保存的设置（实际应用中应该从存储中读取）
+      loadSettings();
+      
+      // 设置初始状态
+      document.querySelector(`input[name="theme"][value="${currentSettings.theme}"]`).checked = true;
+      document.getElementById('batterySaverToggle').checked = currentSettings.batterySaver;
+      document.getElementById('roundedToggle').checked = currentSettings.rounded;
+      document.getElementById('reduceMotionToggle').checked = currentSettings.reduceMotion;
+      document.getElementById('highContrastToggle').checked = currentSettings.highContrast;
+      document.getElementById('fontSizeSlider').value = currentSettings.fontSize;
+      
+      // 更新预览
+      updateThemePreview();
+      adjustFontSize();
+    });
+    
+    // 从存储加载设置
+    function loadSettings() {
+      // 实际应用中，这里应该从localStorage或其他存储机制中读取设置
+      // 这里仅为演示，使用默认设置
+      const savedSettings = localStorage.getItem('themeSettings');
+      if (savedSettings) {
+        currentSettings = JSON.parse(savedSettings);
+      }
+    }
+    
+    // 更新主题模式
+    function updateTheme(theme) {
+      currentSettings.theme = theme;
+      updateThemePreview();
+    }
+    
+    // 切换省电模式设置
+    function toggleBatterySaver() {
+      currentSettings.batterySaver = document.getElementById('batterySaverToggle').checked;
+    }
+    
+    // 选择主题颜色
+    function selectColor(color, element) {
+      currentSettings.color = color;
+      
+      // 更新选中状态
+      document.querySelectorAll('.color-option').forEach(option => {
+        option.classList.remove('selected');
+      });
+      element.classList.add('selected');
+    }
+    
+    // 选择字体
+    function selectFont(font, element) {
+      currentSettings.font = font;
+      
+      // 更新选中状态
+      document.querySelectorAll('.font-option').forEach(option => {
+        option.classList.remove('selected');
+      });
+      element.classList.add('selected');
+      
+      // 移除旧的复选标记
+      document.querySelectorAll('.check-icon').forEach(icon => {
+        icon.remove();
+      });
+      
+      // 添加新的复选标记
+      const checkIcon = document.createElement('div');
+      checkIcon.className = 'check-icon';
+      checkIcon.textContent = '✓';
+      element.appendChild(checkIcon);
+    }
+    
+    // 调整字体大小
+    function adjustFontSize() {
+      const slider = document.getElementById('fontSizeSlider');
+      const sizePreview = document.getElementById('sizePreview');
+      
+      currentSettings.fontSize = parseInt(slider.value);
+      
+      // 更新预览文本
+      const sizeTexts = ['超小', '小', '正常', '大', '超大'];
+      sizePreview.textContent = sizeTexts[currentSettings.fontSize - 1];
+    }
+    
+    // 切换圆角设置
+    function toggleRounded() {
+      currentSettings.rounded = document.getElementById('roundedToggle').checked;
+    }
+    
+    // 切换减弱动效设置
+    function toggleReduceMotion() {
+      currentSettings.reduceMotion = document.getElementById('reduceMotionToggle').checked;
+    }
+    
+    // 切换高对比度设置
+    function toggleHighContrast() {
+      currentSettings.highContrast = document.getElementById('highContrastToggle').checked;
+    }
+    
+    // 更新主题预览
+    function updateThemePreview() {
+      const preview = document.getElementById('themePreview');
+      
+      // 移除现有的主题类
+      preview.classList.remove('light', 'dark');
+      
+      // 应用新的主题类
+      if (currentSettings.theme === 'auto') {
+        // 检测系统主题（这里简单实现，实际应使用媒体查询）
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        preview.classList.add(prefersDark ? 'dark' : 'light');
+      } else {
+        preview.classList.add(currentSettings.theme);
+      }
+    }
+    
+    // 保存设置
+    function saveSettings() {
+      // 保存到localStorage（实际应用中可能还需要发送到服务器）
+      localStorage.setItem('themeSettings', JSON.stringify(currentSettings));
+      
+      // 显示保存成功提示
+      alert('设置已保存！部分设置将在下次启动应用时生效。');
+    }
+    
+    // 重置为默认设置
+    function resetToDefault() {
+      if (confirm('确定要重置所有主题设置为默认值吗？')) {
+        // 恢复默认值
+        currentSettings = {
+          theme: 'light',
+          color: 'blue',
+          font: 'default',
+          fontSize: 3,
+          batterySaver: false,
+          rounded: true,
+          reduceMotion: false,
+          highContrast: false
+        };
+        
+        // 更新UI元素
+        document.querySelector('input[name="theme"][value="light"]').checked = true;
+        document.getElementById('batterySaverToggle').checked = false;
+        document.getElementById('roundedToggle').checked = true;
+        document.getElementById('reduceMotionToggle').checked = false;
+        document.getElementById('highContrastToggle').checked = false;
+        document.getElementById('fontSizeSlider').value = 3;
+        
+        // 更新颜色选择
+        document.querySelectorAll('.color-option').forEach(option => {
+          option.classList.remove('selected');
+        });
+        document.querySelector('.color-blue').classList.add('selected');
+        
+        // 更新字体选择
+        document.querySelectorAll('.font-option').forEach(option => {
+          option.classList.remove('selected');
+        });
+        document.querySelectorAll('.check-icon').forEach(icon => {
+          icon.remove();
+        });
+        const defaultFont = document.querySelector('.font-option:first-child');
+        defaultFont.classList.add('selected');
+        const checkIcon = document.createElement('div');
+        checkIcon.className = 'check-icon';
+        checkIcon.textContent = '✓';
+        defaultFont.appendChild(checkIcon);
+        
+        // 更新预览
+        updateThemePreview();
+        adjustFontSize();
+        
+        alert('已重置为默认设置');
+      }
+    }
+  </script>
+</body>
+</html>

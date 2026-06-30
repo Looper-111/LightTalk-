@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>举报内容 - 轻语</title>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+  <style>
+    .report-container {
+      padding-bottom: 20px;
+    }
+    
+    .info-banner {
+      background-color: #f0f4ff;
+      border-left: 4px solid #2575fc;
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #555;
+      line-height: 1.5;
+    }
+    
+    .report-card {
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      margin-bottom: 15px;
+      overflow: hidden;
+      padding: 15px;
+    }
+    
+    .preview-section {
+      margin-bottom: 20px;
+    }
+    
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #333;
+    }
+    
+    .content-preview {
+      background-color: #f9fafc;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      line-height: 1.5;
+      font-size: 14px;
+      color: #666;
+    }
+    
+    .post-preview {
+      display: flex;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 15px;
+      margin-bottom: 15px;
+    }
+    
+    .post-preview-avatar {
+      margin-right: 12px;
+    }
+    
+    .post-preview-content {
+      flex: 1;
+    }
+    
+    .post-preview-author {
+      font-weight: 500;
+      margin-bottom: 5px;
+    }
+    
+    .post-preview-text {
+      color: #333;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+    
+    .post-preview-meta {
+      font-size: 12px;
+      color: #999;
+    }
+    
+    .user-preview {
+      display: flex;
+      align-items: center;
+      padding: 10px;
+      background-color: #f9fafc;
+      border-radius: 8px;
+    }
+    
+    .user-preview-avatar {
+      margin-right: 12px;
+    }
+    
+    .user-preview-info {
+      flex: 1;
+    }
+    
+    .user-preview-name {
+      font-weight: 500;
+      margin-bottom: 3px;
+    }
+    
+    .user-preview-bio {
+      font-size: 13px;
+      color: #666;
+    }
+    
+    .reason-section {
+      margin-bottom: 20px;
+    }
+    
+    .reason-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .reason-option {
+      display: flex;
+      align-items: center;
+      padding: 12px 15px;
+      background-color: #f9fafc;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    
+    .reason-option:hover {
+      background-color: #f0f4ff;
+    }
+    
+    .reason-option.selected {
+      background-color: #e6edff;
+      border-left: 3px solid #2575fc;
+    }
+    
+    .reason-radio {
+      margin-right: 10px;
+    }
+    
+    .reason-text {
+      flex: 1;
+    }
+    
+    .reason-title {
+      font-weight: 500;
+      margin-bottom: 3px;
+    }
+    
+    .reason-description {
+      font-size: 13px;
+      color: #666;
+    }
+    
+    .evidence-section {
+      margin-bottom: 20px;
+    }
+    
+    .evidence-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+    
+    .evidence-textarea:focus {
+      border-color: #2575fc;
+      outline: none;
+    }
+    
+    .char-counter {
+      text-align: right;
+      font-size: 12px;
+      color: #999;
+      margin-bottom: 15px;
+    }
+    
+    .upload-section {
+      margin-bottom: 20px;
+    }
+    
+    .upload-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #f9fafc;
+      border: 1px dashed #ccc;
+      border-radius: 8px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .upload-button:hover {
+      background-color: #f0f4ff;
+      border-color: #2575fc;
+    }
+    
+    .upload-icon {
+      font-size: 24px;
+      color: #999;
+      margin-right: 10px;
+    }
+    
+    .upload-text {
+      color: #666;
+      font-size: 14px;
+    }
+    
+    .upload-input {
+      display: none;
+    }
+    
+    .uploaded-files {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    
+    .uploaded-file {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    
+    .uploaded-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .delete-file {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 20px;
+      height: 20px;
+      background-color: rgba(0, 0, 0, 0.5);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    
+    .contact-section {
+      margin-bottom: 20px;
+    }
+    
+    .contact-input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    
+    .contact-input:focus {
+      border-color: #2575fc;
+      outline: none;
+    }
+    
+    .agreement-section {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+    
+    .agreement-checkbox {
+      margin-right: 10px;
+      margin-top: 3px;
+    }
+    
+    .agreement-text {
+      font-size: 14px;
+      color: #666;
+      line-height: 1.5;
+    }
+    
+    .agreement-link {
+      color: #2575fc;
+      text-decoration: none;
+    }
+    
+    .submit-button {
+      width: 100%;
+      background-color: #2575fc;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    
+    .submit-button:hover {
+      background-color: #1c64e0;
+    }
+    
+    .submit-button:disabled {
+      background-color: #c8d6e5;
+      cursor: not-allowed;
+    }
+    
+    .success-message {
+      text-align: center;
+      padding: 30px 20px;
+      background-color: #f0fff4;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      margin-top: 20px;
+      display: none;
+    }
+    
+    .success-icon {
+      font-size: 50px;
+      color: #4cd964;
+      margin-bottom: 15px;
+    }
+    
+    .success-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #333;
+    }
+    
+    .success-text {
+      color: #666;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    
+    .success-button {
+      background-color: #2575fc;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <button class="btn" onclick="history.back()">返回</button>
+    <h1 class="header-title">举报内容</h1>
+  </header>
+  
+  <div class="container report-container">
+    <div class="info-banner">
+      我们重视每一份举报，并致力于维护健康、安全的社区环境。请提供详细信息以帮助我们更好地处理您的举报。
+    </div>
+    <div id="errorMessage" class="error-message"></div>
+    <div id="reportForm">
+      <div class="report-card">
+        <div class="preview-section">
+          <div class="section-title">被举报内容</div>
+          <div class="content-preview" id="contentPreview">
+            <!-- 根据举报类型动态显示内容预览 -->
+          </div>
+        </div>
+        
+        <div class="reason-section">
+          <div class="section-title">举报原因</div>
+          <div class="reason-options">
+            <div class="reason-option" onclick="selectReason(this, 'spam')">
+              <input type="radio" name="reportReason" class="reason-radio" value="spam" onclick="event.stopPropagation()">
+              <div class="reason-text">
+                <div class="reason-title">垃圾信息</div>
+                <div class="reason-description">包含广告、欺诈内容或重复发布的无意义信息</div>
+              </div>
+            </div>
+            
+            <div class="reason-option" onclick="selectReason(this, 'harassment')">
+              <input type="radio" name="reportReason" class="reason-radio" value="harassment" onclick="event.stopPropagation()">
+              <div class="reason-text">
+                <div class="reason-title">骚扰或霸凌</div>
+                <div class="reason-description">针对特定用户或群体的恶意行为和言论</div>
+              </div>
+            </div>
+            
+            <div class="reason-option" onclick="selectReason(this, 'violence')">
+              <input type="radio" name="reportReason" class="reason-radio" value="violence">
+              <div class="reason-text">
+                <div class="reason-title">暴力或危险内容</div>
+                <div class="reason-description">包含暴力威胁、血腥场景或鼓励危险行为</div>
+              </div>
+            </div>
+            
+            <div class="reason-option" onclick="selectReason(this, 'adult')">
+              <input type="radio" name="reportReason" class="reason-radio" value="adult">
+              <div class="reason-text">
+                <div class="reason-title">不适当的成人内容</div>
+                <div class="reason-description">包含色情、裸露或性暗示内容</div>
+              </div>
+            </div>
+            
+            <div class="reason-option" onclick="selectReason(this, 'privacy')">
+              <input type="radio" name="reportReason" class="reason-radio" value="privacy">
+              <div class="reason-text">
+                <div class="reason-title">侵犯隐私</div>
+                <div class="reason-description">未经授权分享他人个人信息或私密内容</div>
+              </div>
+            </div>
+            
+            <div class="reason-option" onclick="selectReason(this, 'copyright')">
+              <input type="radio" name="reportReason" class="reason-radio" value="copyright">
+              <div class="reason-text">
+                <div class="reason-title">侵犯版权</div>
+                <div class="reason-description">未经授权使用他人受版权保护的作品</div>
+              </div>
+            </div>
+            
+            <div class="reason-option" onclick="selectReason(this, 'misinformation')">
+              <input type="radio" name="reportReason" class="reason-radio" value="misinformation">
+              <div class="reason-text">
+                <div class="reason-title">虚假信息</div>
+                <div class="reason-description">传播明显错误且可能造成伤害的信息</div>
+              </div>
+            </div>
+            
+            <div class="reason-option" onclick="selectReason(this, 'other')">
+              <input type="radio" name="reportReason" class="reason-radio" value="other">
+              <div class="reason-text">
+                <div class="reason-title">其他原因</div>
+                <div class="reason-description">请在描述中详细说明</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="evidence-section">
+          <div class="section-title">补充证据（可选）</div>
+          <textarea class="evidence-textarea" id="evidenceTextarea" placeholder="请输入补充证据..."></textarea>
+          <div class="char-counter" id="charCounter">0/500</div>
+        </div>
+        
+        <div class="contact-section">
+          <div class="section-title">联系信息（可选）</div>
+          <input type="text" class="contact-input" id="contactInput" placeholder="请输入您的联系信息...">
+        </div>
+        
+        <div class="agreement-section">
+          <input type="checkbox" class="agreement-checkbox" id="agreementCheckbox">
+          <label class="agreement-text" for="agreementCheckbox">
+            我确认举报内容真实有效，并同意 <a class="agreement-link" href="#">《举报规则》</a>
+          </label>
+        </div>
+        
+        <button class="submit-button" id="submitButton" onclick="submitReport()">提交举报</button>
+      </div>
+    </div>
+    <div class="success-message" id="successMessage">
+      <div class="success-icon">✅</div>
+      <div class="success-title">举报提交成功</div>
+      <div class="success-text">感谢您的举报，我们会尽快处理。</div>
+      <button class="success-button" onclick="window.location.href='../settings/settings.html'">返回设置</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const reportType = urlParams.get('type');
+      const reportId = urlParams.get('id');
+      const errorMessageDiv = document.getElementById('errorMessage');
+
+      if (!reportType) {
+        errorMessageDiv.style.display = 'block';
+        errorMessageDiv.textContent = '未接收到有效的举报类型参数，请返回重新操作。';
+        document.getElementById('reportForm').style.display = 'none';
+        return;
+      }
+
+      // 模拟根据举报类型和 ID 加载被举报内容预览
+      loadContentPreview(reportType, reportId);
+
+      // 证据文本框字符计数
+      const evidenceTextarea = document.getElementById('evidenceTextarea');
+      const charCounter = document.getElementById('charCounter');
+      evidenceTextarea.addEventListener('input', function() {
+        const currentLength = this.value.length;
+        charCounter.textContent = `${currentLength}/500`;
+        if (currentLength > 500) {
+          charCounter.style.color = '#ff4444';
+        } else {
+          charCounter.style.color = '#999';
+        }
+      });
+    });
+
+    function loadContentPreview(type, id) {
+      const contentPreview = document.getElementById('contentPreview');
+      // 这里需要根据实际情况从后端获取被举报内容
+      // 以下是模拟数据
+      switch(type) {
+        case 'post':
+          contentPreview.innerHTML = `
+            <div class="post-preview">
+              <div class="post-preview-avatar">
+                <img src="user-avatar.jpg" alt="用户头像" width="40" height="40">
+              </div>
+              <div class="post-preview-content">
+                <div class="post-preview-author">用户昵称</div>
+                <div class="post-preview-text">这是一条被举报的动态内容。</div>
+                <div class="post-preview-meta">2025-05-23 10:00</div>
+              </div>
+            </div>
+          `;
+          break;
+        case 'user':
+          contentPreview.innerHTML = `
+            <div class="user-preview">
+              <div class="user-preview-avatar">
+                <img src="user-avatar.jpg" alt="用户头像" width="40" height="40">
+              </div>
+              <div class="user-preview-info">
+                <div class="user-preview-name">用户昵称</div>
+                <div class="user-preview-bio">用户个人简介</div>
+              </div>
+            </div>
+          `;
+          break;
+        case 'general':
+          contentPreview.innerHTML = '通用举报内容预览';
+          break;
+        default:
+          contentPreview.innerHTML = '暂不支持该举报类型的内容预览';
+      }
+    }
+
+    function submitReport() {
+      const selectedReason = document.querySelector('input[name="reportReason"]:checked');
+      const evidenceText = document.getElementById('evidenceTextarea').value;
+      const contactInfo = document.getElementById('contactInput').value;
+      const agreementChecked = document.getElementById('agreementCheckbox').checked;
+
+      if (!selectedReason) {
+        alert('请选择举报原因');
+        return;
+      }
+
+      if (!agreementChecked) {
+        alert('请阅读并同意《举报规则》');
+        return;
+      }
+
+      // 这里可以添加发送举报信息到服务器的逻辑
+      // 以下是模拟提交成功
+      document.getElementById('reportForm').style.display = 'none';
+      document.getElementById('successMessage').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>举报页面</title>
+</head>
+<body>
+  <div id="error-message"></div>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const reportType = urlParams.get('type');
+      const errorMessageDiv = document.getElementById('error-message');
+
+      if (!reportType) {
+        errorMessageDiv.textContent = '未接收到有效的举报类型参数，请返回重新操作。';
+      } else {
+        // 处理正常逻辑
+      }
+    });
+  </script>
+</body>
+</html>
